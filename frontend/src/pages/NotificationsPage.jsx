@@ -18,7 +18,7 @@ export default function NotificationsPage() {
     let isMounted = true;
     if (isAdmin) {
       setLoading(true);
-      listAuditLogs({ limit: 50 })
+      listAuditLogs(50)
         .then((data) => {
           if (isMounted) {
             // Filter logs related to notifications or coordinator dispatches
