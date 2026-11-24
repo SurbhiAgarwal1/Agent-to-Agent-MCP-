@@ -8,9 +8,10 @@ services:
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set in .env}
       SERVICE_TO_SERVICE_TOKEN: ${SERVICE_TO_SERVICE_TOKEN:?SERVICE_TO_SERVICE_TOKEN must be set in .env (32+ characters)}
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
-      A2A_AGENT_URLS: http://coordinator-agent:8100,http://requirement-agent:8101,http://matching-agent:8102,http://location-agent:8103,http://notification-agent:8104,http://communication-agent:8105,http://calling-agent:8106,http://pharmacy-agent:8107,http://emergency-priority-agent:8108
+      A2A_AGENT_URLS: http://coordinator-agent:8100,http://requirement-agent:8101,http://matching-agent:8102,http://location-agent:8103,http://notification-agent:8104,http://communication-agent:8105,http://calling-agent:8106,http://emergency-priority-agent:8108
       A2A_EXECUTION_MODE: ${A2A_EXECUTION_MODE:-distributed}
       HOSPITAL_WEBHOOK_URL: http://backend:8000/api/v1/internal/response-events
+      ADMIN_SIGNUP_KEY: ${ADMIN_SIGNUP_KEY:-}
       OSM_DISCOVERY_ENABLED: ${OSM_DISCOVERY_ENABLED:-true}
       GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
       ORS_API_KEY: ${ORS_API_KEY:-}
@@ -300,25 +301,6 @@ services:
       timeout: 5s
       retries: 3
 
-  pharmacy-agent:
-    image: blood-donation-app:latest
-    build: {context: ., dockerfile: Dockerfile}
-    command: ["uvicorn", "app.agents.a2a.service:create_service", "--factory", "--host", "0.0.0.0", "--port", "8107", "--no-access-log"]
-    environment:
-      <<: *app_environment
-      A2A_AGENT: pharmacy
-      A2A_AGENT_ID: pharmacy
-      PHARMACYAGENT_A2A_URL: http://pharmacy-agent:8107/a2a
-      OTEL_SERVICE_NAME: pharmacy-agent
-    volumes: [blood_data:/app/data]
-    ports: ["127.0.0.1:8107:8107"]
-    expose: ["8107", "9464"]
-    depends_on: [mcp, backend, jaeger]
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8107/.well-known/agent-card.json')"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
 
   emergency-priority-agent:
     image: blood-donation-app:latest
@@ -397,7 +379,7 @@ services:
     volumes:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
-    depends_on: [backend, coordinator-agent, requirement-agent, matching-agent, location-agent, notification-agent, communication-agent, calling-agent, pharmacy-agent, emergency-priority-agent, mcp]
+    depends_on: [backend, coordinator-agent, requirement-agent, matching-agent, location-agent, notification-agent, communication-agent, calling-agent, emergency-priority-agent, mcp]
 
   grafana:
     image: grafana/grafana:12.2.0

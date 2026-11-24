@@ -1,4 +1,4 @@
-"""Interchangeable deterministic and Gemini-backed request planners for Blood & Medicine delivery."""
+"""Interchangeable deterministic and Gemini-backed request planners for blood requests."""
 
 from abc import ABC, abstractmethod
 import json
@@ -34,7 +34,7 @@ class LLMReasoner(ABC):
 
 
 class MockReasoner(LLMReasoner):
-    """Deterministic, local-only planner. Handles both blood requests and medicine delivery."""
+    """Deterministic, local-only planner. Handles blood requests."""
 
     def __init__(self, *, scenario: str = "normal") -> None:
         self.scenario = scenario
@@ -93,7 +93,7 @@ class MockReasoner(LLMReasoner):
         units_match = re.search(r"\b(\d+)\s*(?:units?|bags?|pints?|packs?)\b", text, re.IGNORECASE)
         location_match = re.search(
             r"\b(?:at|in|near|to)\s+([A-Za-z][A-Za-z0-9 .'-]*?)"
-            r"(?:\s+(hospital|clinic|medical center|center|pharmacy)\b|[,;.!?]|$)",
+            r"(?:\s+(hospital|clinic|medical center|center)\b|[,;.!?]|$)",
             text,
             re.IGNORECASE,
         )
@@ -134,24 +134,6 @@ class MockReasoner(LLMReasoner):
         if not location:
             location = self._typed_hospital_phrase(text)
 
-        # Extract medicines (e.g. "2 strips of Dolo 650", "Augmentin", "Paracetamol")
-        known_meds = [
-            "Dolo 650", "Calpol 650", "Augmentin 625 Duo", "Augmentin", "Moxikind-CV 625",
-            "Azithral 500", "Azithromycin", "Pan 40", "Pantocid 40", "Paracetamol"
-        ]
-        medicines_list = []
-        for med in known_meds:
-            med_pattern = re.compile(rf"(?:(\d+)\s*(?:strips?|tablets?|boxes?|bottles?|packs?)?\s*(?:of\s*)?)?\b{re.escape(med)}\b", re.IGNORECASE)
-            m = med_pattern.search(text)
-            if m:
-                qty_str = m.group(1)
-                qty = int(qty_str) if qty_str else 1
-                medicines_list.append({
-                    "name": med,
-                    "quantity": qty,
-                    "allow_substitute": True,
-                })
-
         blood_group = (
             blood_match.group(1).upper() + blood_match.group(2)
             if blood_match else None
@@ -159,18 +141,11 @@ class MockReasoner(LLMReasoner):
         units_req = int(units_match.group(1)) if units_match else None
         component_type = "whole_blood" if re.search(r"\bwhole\s+blood\b", text, re.IGNORECASE) else "packed_red_blood_cells"
 
-        req_type = "blood"
-        if medicines_list and blood_group:
-            req_type = "combined"
-        elif medicines_list:
-            req_type = "medicine"
-
         plan: dict[str, Any] = {
-            "request_type": req_type,
+            "request_type": "blood",
             "blood_group": blood_group,
             "units_required": units_req,
             "component_type": component_type,
-            "medicines": medicines_list,
             "location": location,
             "urgency": urgency,
             "required_capabilities": list(ALLOWED_CAPABILITIES),
@@ -238,10 +213,10 @@ class GeminiReasoner(LLMReasoner):
     def generate_plan(self, user_request: str) -> ReasoningResult:
         client = self._client_for_request()
         prompt = (
-            "Convert this emergency healthcare / blood / medicine delivery request into JSON according to the schema. "
-            "Extract request_type ('blood', 'medicine', or 'combined'). "
+            "Convert this emergency blood request into JSON according to the schema. "
+            ""
             "Extract blood_group (null if none), units_required (null if none), "
-            "medicines list ([{name, quantity, allow_substitute}]), and location (hospital or delivery address). "
+            "and location (hospital). "
             "Do not provide reasoning text. Normalize urgency to LOW, MEDIUM, HIGH, or CRITICAL. "
             f"Set required_capabilities to {json.dumps(ALLOWED_CAPABILITIES)}. Never emit URLs, tools, functions, or code.\n\n"
             f"Request: {user_request}"

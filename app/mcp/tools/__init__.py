@@ -62,18 +62,6 @@ from app.mcp.tools.calling_tool import (
     CHECK_CALL_OUTPUT_SCHEMA,
     handle_check_call_session_status,
 )
-from app.mcp.tools.pharmacy_tool import (
-    FIND_SUBSTITUTES_TOOL_NAME,
-    FIND_SUBSTITUTES_TOOL_DESC,
-    FIND_SUBSTITUTES_INPUT_SCHEMA,
-    FIND_SUBSTITUTES_OUTPUT_SCHEMA,
-    handle_find_medicine_substitutes,
-    CHECK_STOCK_TOOL_NAME,
-    CHECK_STOCK_TOOL_DESC,
-    CHECK_STOCK_INPUT_SCHEMA,
-    CHECK_STOCK_OUTPUT_SCHEMA,
-    handle_check_pharmacy_stock,
-)
 
 __all__ = [
     "VALIDATE_TOOL_NAME",
@@ -126,14 +114,4 @@ __all__ = [
     "CHECK_CALL_INPUT_SCHEMA",
     "CHECK_CALL_OUTPUT_SCHEMA",
     "handle_check_call_session_status",
-    "FIND_SUBSTITUTES_TOOL_NAME",
-    "FIND_SUBSTITUTES_TOOL_DESC",
-    "FIND_SUBSTITUTES_INPUT_SCHEMA",
-    "FIND_SUBSTITUTES_OUTPUT_SCHEMA",
-    "handle_find_medicine_substitutes",
-    "CHECK_STOCK_TOOL_NAME",
-    "CHECK_STOCK_TOOL_DESC",
-    "CHECK_STOCK_INPUT_SCHEMA",
-    "CHECK_STOCK_OUTPUT_SCHEMA",
-    "handle_check_pharmacy_stock",
 ]

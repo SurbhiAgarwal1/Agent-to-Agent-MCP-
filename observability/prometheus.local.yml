@@ -22,7 +22,5 @@ scrape_configs:
     static_configs: [{targets: ["host.docker.internal:9475"]}]
   - job_name: calling-agent
     static_configs: [{targets: ["host.docker.internal:9476"]}]
-  - job_name: pharmacy-agent
-    static_configs: [{targets: ["host.docker.internal:9477"]}]
   - job_name: emergency-priority-agent
     static_configs: [{targets: ["host.docker.internal:9478"]}]

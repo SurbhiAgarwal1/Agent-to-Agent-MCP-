@@ -56,7 +56,6 @@ def build_local_agent_registry(db: Any, bus: Any) -> LocalAgentRegistry:
     from app.agents.location_agent import LocationAgent
     from app.agents.matching_agent import MatchingAgent
     from app.agents.notification_agent import NotificationAgent
-    from app.agents.pharmacy_agent import PharmacyAgent
     from app.agents.requirement_agent import RequirementAgent
 
     registry = LocalAgentRegistry(bus)
@@ -67,7 +66,6 @@ def build_local_agent_registry(db: Any, bus: Any) -> LocalAgentRegistry:
         ("notification", "NotificationAgent", ["dispatch-fulfillment-notifications"], NotificationAgent(bus=bus)),
         ("communication", "CommunicationAgent", ["coordinate-donor-outreach"], CommunicationAgent(db=db, bus=bus)),
         ("calling", "CallingAgent", ["place-emergency-calls"], CallingAgent(db=db, bus=bus)),
-        ("pharmacy", "PharmacyAgent", ["fulfill-pharmacy-order"], PharmacyAgent(db=db)),
         ("emergency-priority", "EmergencyPriorityAgent", [
             "evaluate-emergency-priority", "recommend-emergency-escalation", "prioritize-critical-requests",
         ], EmergencyPriorityAgent()),

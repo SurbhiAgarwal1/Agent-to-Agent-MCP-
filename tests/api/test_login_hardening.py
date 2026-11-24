@@ -28,3 +28,10 @@ def test_repeated_wrong_passwords_are_throttled_and_success_resets(client, db_se
     assert blocked.status_code == 429
     auth_api._LOGIN_FAILURES.clear()
     assert client.post(LOGIN, json={"email": "guess@example.com", "password": "Passw0rd!x"}).status_code == 200
+
+
+def test_admin_signup_explains_when_key_is_not_configured(client, monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "admin_signup_key", "")
+    r = client.post("/api/v1/auth/register", json={"email": "boss@example.com", "password": "Passw0rd!x", "role": "ADMIN", "admin_signup_key": "anything"})
+    assert r.status_code == 403 and "ADMIN_SIGNUP_KEY" in r.json()["detail"]

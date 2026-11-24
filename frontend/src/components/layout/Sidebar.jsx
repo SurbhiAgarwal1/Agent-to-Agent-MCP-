@@ -13,11 +13,11 @@ const ROLE_LABEL = {
 const MENU = {
   HOSPITAL_STAFF: [
     ["/dashboard", "▦", "Dashboard", true], ["/blood-requests/new", "🩸", "Blood Request"], ["/blood-requests", "📋", "Request Details", true],
-    ["/pharmacy", "💊", "Pharmacy & Medicine"], ["/notifications", "🔔", "Notifications", false, "alerts"], ["/profile", "👤", "Profile"],
+    ["/notifications", "🔔", "Notifications", false, "alerts"], ["/profile", "👤", "Profile"],
   ],
   BLOOD_BANK_STAFF: [
     ["/bank", "▦", "Dashboard", true], ["/bank/inventory", "🧊", "Inventory"], ["/bank/requests", "📋", "Blood Requests", false, "requests"],
-    ["/bank/donations", "🤝", "Donations"], ["/pharmacy", "💊", "Pharmacy"], ["/profile", "👤", "Profile"],
+    ["/bank/donations", "🤝", "Donations"], ["/profile", "👤", "Profile"],
   ],
   USER: [
     ["/donor", "▦", "Dashboard", true], ["/donor/notifications", "🔔", "Notifications", false, "requests"],

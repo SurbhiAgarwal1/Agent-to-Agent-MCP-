@@ -13,7 +13,7 @@ DEFAULT_AGENT_URLS: Dict[str, str] = {
     "coordinator": "http://127.0.0.1:8100", "requirement": "http://127.0.0.1:8101",
     "matching": "http://127.0.0.1:8102", "location": "http://127.0.0.1:8103",
     "notification": "http://127.0.0.1:8104", "communication": "http://127.0.0.1:8105",
-    "calling": "http://127.0.0.1:8106", "pharmacy": "http://127.0.0.1:8107",
+    "calling": "http://127.0.0.1:8106",
     "emergency-priority": "http://127.0.0.1:8108",
 }
 
@@ -21,7 +21,7 @@ SKILL_BY_AGENT: Dict[str, str] = {
     "coordinator": "coordinate-blood-request", "requirement": "validate-blood-request",
     "matching": "find-compatible-blood-sources", "location": "calculate-source-distance",
     "notification": "dispatch-fulfillment-notifications", "communication": "coordinate-donor-outreach",
-    "calling": "place-emergency-calls", "pharmacy": "fulfill-pharmacy-order",
+    "calling": "place-emergency-calls",
     "emergency-priority": "evaluate-emergency-priority",
 }
 AGENT_BY_SKILL: Dict[str, str] = {value: key for key, value in SKILL_BY_AGENT.items()}

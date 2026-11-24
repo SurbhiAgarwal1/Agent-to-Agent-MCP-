@@ -26,11 +26,11 @@ PY = sys.executable
 BACKEND_PORT, MCP_PORT, BANK_PORT, DONOR_PORT = 8000, 8001, 8205, 8206
 # One Prometheus scrape port per Python process that records metrics (not shifted by --port-offset).
 METRICS_PORTS = {"gateway": 9464, "mcp": 9465, "coordinator": 9470, "requirement": 9471, "matching": 9472, "location": 9473,
-                 "notification": 9474, "communication": 9475, "calling": 9476, "pharmacy": 9477, "emergency-priority": 9478}
+                 "notification": 9474, "communication": 9475, "calling": 9476, "emergency-priority": 9478}
 OTLP_PORT = 4318  # Jaeger's OTLP/HTTP receiver (docker-compose.observability.yml)
 AGENTS = {  # A2A_AGENT value -> (port, env-var prefix used for discovery bootstrap)
     "coordinator": 8100, "requirement": 8101, "matching": 8102, "location": 8103, "notification": 8104,
-    "communication": 8105, "calling": 8106, "pharmacy": 8107, "emergency-priority": 8108,
+    "communication": 8105, "calling": 8106, "emergency-priority": 8108,
 }
 
 

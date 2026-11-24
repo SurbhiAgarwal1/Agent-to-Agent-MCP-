@@ -498,11 +498,6 @@ AGENT_APPS = {
         "Dispatches automated outbound emergency voice calls and processes IVR touch-tone responses.",
         ["call", "blood-donation"],
     ),
-    "pharmacy": build_agent_app(
-        "PharmacyAgent",
-        "Fulfills medicine orders through validated local pharmacy inventory.",
-        ["fulfill-pharmacy-order", "medicine-delivery"],
-    ),
     "emergency-priority": build_agent_app(
         "EmergencyPriorityAgent",
         "Evaluates request priority, recommends escalation, and prioritizes critical requests.",

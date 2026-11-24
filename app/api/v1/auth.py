@@ -27,7 +27,12 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
     if requested_role == UserRole.ADMIN:
         configured_key = get_settings().admin_signup_key.strip()
         provided_key = (payload.admin_signup_key or "").strip()
-        if not configured_key or not provided_key or not secrets.compare_digest(provided_key, configured_key):
+        if not configured_key:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Admin sign-up is switched off on this server. Set ADMIN_SIGNUP_KEY in the .env file and restart.",
+            )
+        if not provided_key or not secrets.compare_digest(provided_key, configured_key):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Admin registration requires the configured admin setup key.",
