@@ -1,291 +1,154 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 
+const AGENTS = [
+  ['🧭', 'Coordinator', 'The conductor. Runs every request from start to finish and decides what happens next.'],
+  ['✅', 'Requirement', 'Checks the request is complete and safe before anything is sent out.'],
+  ['🩸', 'Matching', 'Finds blood banks and donors whose blood group can be given to the patient.'],
+  ['📍', 'Location', 'Measures distance and travel time so the nearest source comes first.'],
+  ['🔔', 'Notification', 'Alerts hospitals, blood banks and donors the moment a plan is ready.'],
+  ['💬', 'Communication', 'Tracks replies and waiting time, and tries the next source if nobody answers.'],
+  ['📞', 'Calling', 'Phones a source with a spoken message. Press 1 to accept, 2 to decline.'],
+  ['🚨', 'Emergency priority', 'Reads the urgency and moves critical cases to the front of the queue.'],
+];
+
+const STEPS = [
+  ['1', 'Hospital raises a request', 'Blood group, units and urgency. That is all the hospital has to type.'],
+  ['2', 'Agents find the best sources', 'Compatible stock and eligible donors are matched, then ranked by distance and urgency.'],
+  ['3', 'Banks and donors respond', 'Each one gets an alert in their own dashboard, or a voice call, and accepts or declines.'],
+  ['4', 'Blood is on its way', 'Stock updates the moment someone accepts, and the hospital confirms delivery.'],
+];
+
+const ROLES = [
+  ['🏥', 'Hospital staff', 'Raise a request, watch responses arrive live and confirm delivery.'],
+  ['🏦', 'Blood banks', 'See incoming requests, accept or decline, and keep inventory up to date.'],
+  ['❤️', 'Donors', 'Get alerted when your blood group is needed nearby and answer in one tap.'],
+  ['🛡️', 'Administrators', 'Watch every agent, trace every request and manage who can do what.'],
+];
+
+function useTilt() {
+  const ref = useRef(null);
+  const onMove = (e) => {
+    const el = ref.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty('--ry', `${x * 14}deg`); el.style.setProperty('--rx', `${-y * 14}deg`);
+  };
+  const onLeave = () => { const el = ref.current; if (el) { el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); } };
+  return { ref, onMouseMove: onMove, onMouseLeave: onLeave };
+}
+
+function TiltCard({ className = '', children }) {
+  const tilt = useTilt();
+  return <div className={`lp-tilt ${className}`} {...tilt}>{children}</div>;
+}
+
+function HeroScene() {
+  const ref = useRef(null);
+  const onMove = (e) => {
+    const el = ref.current; if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', String(((e.clientX - r.left) / r.width - 0.5) * 2));
+    el.style.setProperty('--my', String(((e.clientY - r.top) / r.height - 0.5) * 2));
+  };
+  const onLeave = () => { const el = ref.current; if (el) { el.style.setProperty('--mx', '0'); el.style.setProperty('--my', '0'); } };
+  const chips = [['🩸', 'Matching', 0], ['📍', 'Location', 72], ['🔔', 'Notify', 144], ['📞', 'Calling', 216], ['🧭', 'Coordinator', 288]];
+  return (
+    <div className="lp-scene" ref={ref} onMouseMove={onMove} onMouseLeave={onLeave} aria-hidden="true">
+      <div className="lp-glow" />
+      <div className="lp-stage">
+        <div className="lp-floor" />
+        <div className="lp-drop">
+          <svg viewBox="0 0 200 260" width="190" height="247">
+            <defs>
+              <linearGradient id="lpd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff6b7d" /><stop offset=".55" stopColor="#c0182d" /><stop offset="1" stopColor="#6b0b18" /></linearGradient>
+              <radialGradient id="lph" cx=".3" cy=".25" r=".5"><stop offset="0" stopColor="#fff" stopOpacity=".85" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+            </defs>
+            <path d="M100 8 C100 8 20 108 20 166 a80 80 0 0 0 160 0 C180 108 100 8 100 8 Z" fill="url(#lpd)" />
+            <path d="M100 8 C100 8 20 108 20 166 a80 80 0 0 0 160 0 C180 108 100 8 100 8 Z" fill="url(#lph)" />
+            <path d="M58 176 a42 42 0 0 0 30 46" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="7" strokeLinecap="round" />
+            <path d="M92 150 h16 M100 142 v16" stroke="#fff" strokeWidth="9" strokeLinecap="round" opacity=".95" />
+          </svg>
+        </div>
+        <div className="lp-ring">
+          {chips.map(([icon, label, a]) => (
+            <div className="lp-chip" style={{ '--a': `${a}deg` }} key={label}><span>{icon} {label}</span></div>
+          ))}
+        </div>
+        <div className="lp-float lp-card-a"><small>New request</small><b>O+ · 4 units</b><em className="crit">CRITICAL</em></div>
+        <div className="lp-float lp-card-b"><small>Blood bank replied</small><b>✓ Accepted</b><em>2.4 km · 8 min</em></div>
+        <div className="lp-float lp-card-c"><small>Donor alerted</small><b>3 nearby</b><em>1 accepted</em></div>
+      </div>
+    </div>
+  );
+}
+
 export default function LandingPage() {
   const { isAuthenticated } = useAuth();
-
   return (
-    <div className="landing-page" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Top Navigation */}
-      <header
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderBottom: '1px solid var(--border-color)',
-          padding: '1rem 2rem',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '6px',
-              backgroundColor: 'var(--color-primary)',
-              color: '#FFFFFF',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              fontSize: '1rem',
-            }}
-          >
-            +
-          </div>
-          <span style={{ fontWeight: 700, fontSize: '1.125rem', color: 'var(--color-text-main)' }}>
-            Blood Donation Coordination Platform
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          {isAuthenticated ? (
-            <Link to="/dashboard" className="btn btn-primary">
-              Open Dashboard
-            </Link>
-          ) : (
-            <>
-              <Link to="/login" className="btn btn-outline">
-                Login
-              </Link>
-              <Link to="/signup" className="btn btn-primary">
-                Sign Up
-              </Link>
-            </>
+    <div className="lp">
+      <header className="lp-nav">
+        <Link to="/" className="lp-brand"><span className="lp-logo">🩸</span><span><b>BloodConnect</b><small>Blood Donation Coordination Platform</small></span></Link>
+        <nav className="lp-links" aria-label="Sections">
+          <a href="#how">How it works</a><a href="#agents">Agents</a><a href="#roles">Who it is for</a>
+        </nav>
+        <div className="lp-actions">
+          {isAuthenticated ? <Link to="/dashboard" className="lp-btn primary">Open Dashboard</Link> : (
+            <><Link to="/login" className="lp-btn ghost">Login</Link><Link to="/signup" className="lp-btn primary">Sign Up</Link></>
           )}
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section
-        style={{
-          padding: '5rem 1.5rem 4rem',
-          textAlign: 'center',
-          backgroundColor: 'var(--color-bg)',
-          maxWidth: '900px',
-          margin: '0 auto',
-        }}
-      >
-        <div
-          style={{
-            display: 'inline-block',
-            padding: '0.35rem 0.85rem',
-            borderRadius: '9999px',
-            backgroundColor: '#FEE2E2',
-            color: 'var(--color-primary)',
-            fontSize: '0.8125rem',
-            fontWeight: 600,
-            marginBottom: '1.5rem',
-            letterSpacing: '0.025em',
-          }}
-        >
-          FAST, RELIABLE BLOOD COORDINATION
+      <section className="lp-hero">
+        <div className="lp-copy">
+          <span className="lp-pill"><i /> Live emergency coordination</span>
+          <h1>Blood, found in <em>minutes</em>, not hours.</h1>
+          <p>Coordinate urgent blood requirements with the right resources, faster. A team of cooperating agents matches compatible blood, ranks the nearest sources and alerts banks and donors while the hospital watches the answers arrive.</p>
+          <div className="lp-cta">
+            {isAuthenticated ? <Link to="/dashboard" className="lp-btn primary big">Open Dashboard →</Link> : (
+              <><Link to="/signup" className="lp-btn primary big">Get started →</Link><Link to="/login" className="lp-btn ghost big">I already have an account</Link></>
+            )}
+          </div>
+          <ul className="lp-facts">
+            <li><b>8</b><span>cooperating agents</span></li>
+            <li><b>8</b><span>blood groups matched safely</span></li>
+            <li><b>Live</b><span>accept, call and confirm</span></li>
+          </ul>
         </div>
+        <HeroScene />
+      </section>
 
-        <h1
-          style={{
-            fontSize: '2.5rem',
-            fontWeight: 800,
-            color: 'var(--color-text-main)',
-            lineHeight: 1.25,
-            marginBottom: '1.25rem',
-          }}
-        >
-          Coordinate urgent blood requirements with the right resources, faster.
-        </h1>
-
-        <p
-          className="text-secondary"
-          style={{
-            fontSize: '1.125rem',
-            maxWidth: '680px',
-            margin: '0 auto 2.5rem',
-            lineHeight: 1.6,
-          }}
-        >
-          A secure healthcare platform that helps hospitals find compatible blood sources quickly, track requests, and coordinate fulfillment.
-        </p>
-
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-          {isAuthenticated ? (
-            <Link to="/dashboard" className="btn btn-primary" style={{ padding: '0.75rem 1.75rem', fontSize: '1rem' }}>
-              Go to Operational Dashboard
-            </Link>
-          ) : (
-            <>
-              <Link to="/login" className="btn btn-primary" style={{ padding: '0.75rem 2rem', fontSize: '1rem' }}>
-                Login to Portal
-              </Link>
-              <Link to="/signup" className="btn btn-outline" style={{ padding: '0.75rem 2rem', fontSize: '1rem' }}>
-                Create Hospital Account
-              </Link>
-            </>
-          )}
-        </div>
-
-        <div
-          style={{
-            marginTop: '3rem',
-            paddingTop: '2rem',
-            borderTop: '1px solid var(--border-color)',
-            display: 'flex',
-            justifyContent: 'center',
-            gap: '2.5rem',
-            color: 'var(--color-text-muted)',
-            fontSize: '0.875rem',
-            fontWeight: 500,
-          }}
-        >
-          <span>✓ Secure request coordination</span>
-          <span>✓ Real-time blood availability</span>
-          <span>✓ Secure role-based access</span>
-          <span>✓ Clear activity history</span>
+      <section className="lp-section" id="how">
+        <h2>How a request travels</h2>
+        <p className="lp-lead">From the first click to confirmed delivery, every step is tracked.</p>
+        <div className="lp-steps">
+          {STEPS.map(([n, t, d]) => (<TiltCard className="lp-step" key={n}><span className="lp-num">{n}</span><h3>{t}</h3><p>{d}</p></TiltCard>))}
         </div>
       </section>
 
-      {/* Feature Architecture Cards */}
-      <section
-        style={{
-          padding: '3rem 1.5rem 5rem',
-          backgroundColor: '#FFFFFF',
-          borderTop: '1px solid var(--border-color)',
-        }}
-      >
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--color-text-main)', marginBottom: '0.5rem' }}>
-              Built for Clinical Urgency
-            </h2>
-            <p className="text-secondary" style={{ fontSize: '0.9375rem' }}>
-              Every request is handled with clear status updates, facility access controls, and healthcare-focused workflows.
-            </p>
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-              gap: '1.5rem',
-            }}
-          >
-            <div
-              style={{
-                padding: '1.75rem',
-                borderRadius: '8px',
-                border: '1px solid var(--border-color)',
-                backgroundColor: 'var(--color-bg)',
-              }}
-            >
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '6px',
-                  backgroundColor: '#DBEAFE',
-                  color: '#1E40AF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 700,
-                  marginBottom: '1rem',
-                }}
-              >
-                01
-              </div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '0.5rem' }}>
-                Requirement Validation
-              </h3>
-              <p className="text-secondary" style={{ fontSize: '0.875rem', lineHeight: 1.5 }}>
-                Captures blood group, unit requirements, urgency, and other details needed to process a request accurately.
-              </p>
-            </div>
-
-            <div
-              style={{
-                padding: '1.75rem',
-                borderRadius: '8px',
-                border: '1px solid var(--border-color)',
-                backgroundColor: 'var(--color-bg)',
-              }}
-            >
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '6px',
-                  backgroundColor: '#DCFCE7',
-                  color: '#166534',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 700,
-                  marginBottom: '1rem',
-                }}
-              >
-                02
-              </div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '0.5rem' }}>
-                Blood Matching & Allocation
-              </h3>
-              <p className="text-secondary" style={{ fontSize: '0.875rem', lineHeight: 1.5 }}>
-                Finds compatible blood sources and helps allocate available units based on the request.
-              </p>
-            </div>
-
-            <div
-              style={{
-                padding: '1.75rem',
-                borderRadius: '8px',
-                border: '1px solid var(--border-color)',
-                backgroundColor: 'var(--color-bg)',
-              }}
-            >
-              <div
-                style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '6px',
-                  backgroundColor: '#FEF3C7',
-                  color: '#92400E',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 700,
-                  marginBottom: '1rem',
-                }}
-              >
-                03
-              </div>
-              <h3 style={{ fontSize: '1.125rem', fontWeight: 600, marginBottom: '0.5rem' }}>
-                Location & Dispatch
-              </h3>
-              <p className="text-secondary" style={{ fontSize: '0.875rem', lineHeight: 1.5 }}>
-                Helps identify nearby blood sources and supports faster dispatch planning.
-              </p>
-            </div>
-          </div>
+      <section className="lp-section alt" id="agents">
+        <h2>Meet the agents</h2>
+        <p className="lp-lead">Each agent does one job and runs on its own, so a problem in one never stops the rest.</p>
+        <div className="lp-agents">
+          {AGENTS.map(([i, t, d]) => (<TiltCard className="lp-agent" key={t}><span className="lp-ico">{i}</span><h3>{t}</h3><p>{d}</p></TiltCard>))}
         </div>
       </section>
 
-      {/* Footer */}
-      <footer
-        style={{
-          marginTop: 'auto',
-          padding: '2rem 1.5rem',
-          backgroundColor: '#FFFFFF',
-          borderTop: '1px solid var(--border-color)',
-          textAlign: 'center',
-          color: 'var(--color-text-muted)',
-          fontSize: '0.8125rem',
-        }}
-      >
-        <p style={{ margin: 0 }}>Blood Donation Coordination Platform &copy; {new Date().getFullYear()}</p>
-        <p style={{ marginTop: '0.5rem', fontSize: '0.75rem' }}>
-          Secure Healthcare Portal &bull; Audited Operational Access
-        </p>
-      </footer>
+      <section className="lp-section" id="roles">
+        <h2>Built for everyone in the chain</h2>
+        <div className="lp-roles">
+          {ROLES.map(([i, t, d]) => (<TiltCard className="lp-role" key={t}><span className="lp-ico">{i}</span><h3>{t}</h3><p>{d}</p></TiltCard>))}
+        </div>
+      </section>
+
+      <section className="lp-final">
+        <h2>Every minute matters. Start coordinating.</h2>
+        {isAuthenticated ? <Link to="/dashboard" className="lp-btn light big">Open Dashboard</Link> : (
+          <Link to="/signup" className="lp-btn light big">Create your account</Link>
+        )}
+      </section>
+      <footer className="lp-foot">BloodConnect · Blood Donation Coordination Platform</footer>
     </div>
   );
 }
