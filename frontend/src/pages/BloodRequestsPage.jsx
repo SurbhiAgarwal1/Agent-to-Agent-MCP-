@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { listBloodRequests } from '../api/bloodRequests';
 import { listHospitals } from '../api/hospitals';
 import Card from '../components/common/Card';
+import { PageHeader } from '../components/bc';
 import Button from '../components/common/Button';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import StatusBadge from '../components/common/StatusBadge';
@@ -63,34 +64,10 @@ export default function BloodRequestsPage() {
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '1rem',
-          marginBottom: '1.5rem',
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 700, margin: 0, color: 'var(--color-text-main)' }}>
-            Emergency Blood Requests
-          </h1>
-          <p className="text-secondary" style={{ marginTop: '0.25rem', fontSize: '0.9375rem' }}>
-            Manage and track active blood requests across clinical facilities
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <Button variant="outline" onClick={fetchRequests} disabled={loading}>
-            Refresh
-          </Button>
-          <Link to="/blood-requests/new" className="btn btn-primary">
-            + New Request
-          </Link>
-        </div>
-      </div>
+      <PageHeader icon="🩸" title="Emergency Blood Requests" subtitle="Manage and track active blood requests across clinical facilities">
+        <Button variant="outline" onClick={fetchRequests} disabled={loading}>Refresh</Button>
+        <Link to="/blood-requests/new" className="btn btn-primary">+ New Request</Link>
+      </PageHeader>
 
       <Card>
         {/* Filters bar */}

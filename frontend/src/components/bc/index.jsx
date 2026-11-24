@@ -1,13 +1,25 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
-export function PageHeader({ title, subtitle, children }) {
+const ICONS = [
+  [/audit|log/i, '🧾'], [/agent|console|administration/i, '🛰️'], [/membership|facilit|hospitals? &/i, '🏥'], [/user/i, '👥'], [/inventory/i, '🩸'], [/donation|history/i, '📜'],
+  [/notification|alert|dispatch|request.*for you/i, '🔔'], [/profile/i, '👤'], [/raise|new/i, '➕'], [/request/i, '🩸'], [/donor|welcome/i, '❤️'], [/bank/i, '🏦'], [/admin/i, '🛡️'], [/dashboard/i, '📊'],
+];
+const iconFor = (title) => (ICONS.find(([re]) => re.test(String(title))) || [0, '🩸'])[1];
+
+/** Banner at the top of every page: icon, title, subtitle, optional back link and action buttons (children). */
+export function PageHeader({ title, subtitle, icon, back, children }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
-      <div>
-        <h1 className="bc-h1">{title}</h1>
-        {subtitle && <p className="bc-sub">{subtitle}</p>}
+    <div className="bc-hero">
+      <div className="bc-hero-main">
+        <span className="bc-hero-icon" aria-hidden="true">{icon || iconFor(title)}</span>
+        <div className="bc-hero-text">
+          {back && <Link to={back.to} className="bc-hero-back">&larr; {back.label}</Link>}
+          <h1 className="bc-hero-title">{title}</h1>
+          {subtitle && <p className="bc-hero-sub">{subtitle}</p>}
+        </div>
       </div>
-      {children}
+      {children && <div className="bc-hero-actions">{children}</div>}
     </div>
   );
 }

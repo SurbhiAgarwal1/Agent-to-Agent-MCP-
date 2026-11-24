@@ -46,7 +46,7 @@ export function Navbar({ onToggleSidebar, isSidebarOpen = false, bell = 0 }) {
       {user && (
         <div className="bc-user">
           <span className="bc-avatar" aria-hidden="true">{initial}</span>
-          <span><span className="bc-user-name">{user.email}</span><small>{user.role?.replaceAll("_", " ").toLowerCase()}</small></span>
+          <span><span className="bc-user-name">{user.email}</span><small>{user.role === "USER" ? "donor" : user.role?.replaceAll("_", " ").toLowerCase()}</small></span>
         </div>
       )}
       <button type="button" className="bc-logout" onClick={logout}>Log out <span aria-hidden="true">⇥</span></button>

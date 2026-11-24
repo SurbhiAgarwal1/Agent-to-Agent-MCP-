@@ -1,6 +1,7 @@
 import React from 'react';
 import useAuth from '../hooks/useAuth';
 import Card from '../components/common/Card';
+import { PageHeader } from '../components/bc';
 import Button from '../components/common/Button';
 
 export default function ProfilePage() {
@@ -12,14 +13,7 @@ export default function ProfilePage() {
 
   return (
     <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 700, margin: 0, color: 'var(--color-text-main)' }}>
-          Profile
-        </h1>
-        <p className="text-secondary" style={{ marginTop: '0.25rem', fontSize: '0.9375rem' }}>
-          Manage your account and facility access.
-        </p>
-      </div>
+      <PageHeader icon="👤" title="Profile" subtitle="Manage your account and facility access." />
 
       <div style={{ display: 'grid', gap: '1.5rem' }}>
         <Card title="Account Details">

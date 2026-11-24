@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { listAuditLogs } from '../api/admin';
 import Card from '../components/common/Card';
+import { PageHeader } from '../components/bc';
 import Button from '../components/common/Button';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
@@ -50,34 +51,9 @@ export default function AuditLogsPage() {
 
   return (
     <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '1rem',
-          marginBottom: '1.5rem',
-        }}
-      >
-        <div>
-          <Link to="/admin" className="text-secondary" style={{ fontSize: '0.875rem' }}>
-            &larr; Back to Admin Console
-          </Link>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 700, margin: '0.25rem 0 0', color: 'var(--color-text-main)' }}>
-            Security & Operations Audit Trail
-          </h1>
-          <p className="text-secondary" style={{ marginTop: '0.25rem', fontSize: '0.9375rem' }}>
-            Immutable logging of clinical requests, coordination events, and authorization grants
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <Button variant="outline" onClick={fetchLogs} disabled={loading}>
-            Refresh Logs
-          </Button>
-        </div>
-      </div>
+      <PageHeader icon="🧾" title="Security & Operations Audit Trail" subtitle="Immutable logging of clinical requests, coordination events, and authorization grants" back={{ to: '/admin', label: 'Back to Admin Console' }}>
+        <Button variant="outline" onClick={fetchLogs} disabled={loading}>Refresh Logs</Button>
+      </PageHeader>
 
       <Card>
         {/* Controls */}

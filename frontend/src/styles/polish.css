@@ -42,3 +42,22 @@ button:focus-visible, a:focus-visible { outline: 2px solid rgba(166, 27, 43, .55
   padding: .5rem .95rem; border-radius: 999px; cursor: pointer; transition: all .2s; }
 .bc-logout:hover { background: var(--bc-red); color: #fff; border-color: var(--bc-red); box-shadow: 0 6px 14px rgba(166,27,43,.25); }
 @media (max-width: 900px) { .bc-live, .bc-top .bc-user > span:last-child { display: none; } .bc-top { padding: .7rem 1rem; } .bc-top .bc-user { padding: .2rem; } }
+
+/* ===== Page banner (used by every page through <PageHeader>) ===== */
+.bc-hero { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  margin-bottom: 1.4rem; padding: 1.35rem 1.6rem; border-radius: 20px; border: 1px solid #f3d3d8;
+  background: radial-gradient(circle at 92% 20%, rgba(240,138,150,.35), transparent 42%), linear-gradient(110deg, #ffffff 0%, #fff3f4 55%, #fde2e6 100%);
+  box-shadow: 0 10px 30px rgba(166, 27, 43, .09); }
+.bc-hero::after { content: ""; position: absolute; right: -34px; top: -38px; width: 150px; height: 150px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(192,35,58,.14), transparent 68%); pointer-events: none; }
+.bc-hero-main { display: flex; align-items: center; gap: 1rem; min-width: 0; position: relative; z-index: 1; }
+.bc-hero-icon { flex: none; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 1.6rem; background: #fff;
+  border: 1px solid #f3d3d8; box-shadow: 0 10px 22px rgba(166, 27, 43, .18); }
+.bc-hero-title { margin: 0; font-size: clamp(1.35rem, 2.4vw, 1.85rem); font-weight: 800; letter-spacing: -.01em; color: var(--bc-ink); line-height: 1.15; }
+.bc-hero-sub { margin: .3rem 0 0; color: #5b6070; font-size: .95rem; max-width: 46rem; }
+.bc-hero-back { display: inline-block; margin-bottom: .3rem; font-size: .8rem; font-weight: 700; color: var(--bc-red); text-decoration: none; }
+.bc-hero-back:hover { text-decoration: none; transform: translateX(-2px); }
+.bc-hero-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; position: relative; z-index: 1; }
+@media (max-width: 640px) { .bc-hero { padding: 1rem; border-radius: 16px; } .bc-hero-icon { width: 44px; height: 44px; font-size: 1.3rem; } .bc-hero-actions { width: 100%; } }
+.bc-hero-actions .btn-outline, .bc-hero-actions .btn-secondary { background: #fff; border: 1px solid #f1b9c0; color: var(--bc-red); border-radius: 10px; font-weight: 700; }
+.bc-hero-actions .btn { padding: .55rem 1rem; }

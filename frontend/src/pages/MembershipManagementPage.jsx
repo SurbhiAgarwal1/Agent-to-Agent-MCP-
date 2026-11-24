@@ -9,6 +9,7 @@ import {
   listUsers,
 } from '../api/admin';
 import Card from '../components/common/Card';
+import { PageHeader } from '../components/bc';
 import Button from '../components/common/Button';
 
 export default function MembershipManagementPage({ mode = 'memberships' }) {
@@ -118,17 +119,9 @@ export default function MembershipManagementPage({ mode = 'memberships' }) {
 
   return (
     <div>
-      <div style={{ marginBottom: '1.5rem' }}>
-        <Link to="/admin" className="text-secondary" style={{ fontSize: '0.875rem' }}>
-          &larr; Back to Admin Console
-        </Link>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 700, margin: '0.25rem 0 0', color: 'var(--color-text-main)' }}>
-          {usersMode ? 'User Management' : 'Facility Memberships'}
-        </h1>
-        <p className="text-secondary" style={{ marginTop: '0.25rem', fontSize: '0.9375rem' }}>
-          {usersMode ? 'Create accounts and see every user, their role and the hospital or blood bank they belong to.' : 'Give hospital staff access to a hospital, or blood bank staff to a blood bank, and revoke it. User IDs are on the User Management page.'}
-        </p>
-      </div>
+      <PageHeader icon={usersMode ? '👥' : '🏥'} back={{ to: '/admin', label: 'Back to Admin Console' }}
+        title={usersMode ? 'User Management' : 'Facility Memberships'}
+        subtitle={usersMode ? 'Create accounts and see every user, their role and the hospital or blood bank they belong to.' : 'Give hospital staff access to a hospital, or blood bank staff to a blood bank, and revoke it. User IDs are on the User Management page.'} />
 
       {successMsg && (
         <div className="alert alert-success" style={{ marginBottom: '1.25rem' }}>

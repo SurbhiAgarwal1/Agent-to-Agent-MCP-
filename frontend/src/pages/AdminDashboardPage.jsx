@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getRequestSummary } from '../api/admin';
 import Card from '../components/common/Card';
+import { PageHeader } from '../components/bc';
 
 const DEFAULT_AGENTS = [
   {
@@ -241,14 +242,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div>
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 700, margin: 0, color: 'var(--color-text-main)' }}>
-          System Administration Console
-        </h1>
-        <p className="text-secondary" style={{ marginTop: '0.25rem', fontSize: '0.9375rem' }}>
-          Platform governance, facility memberships, security auditing, and telemetry links
-        </p>
-      </div>
+      <PageHeader icon="🛰️" title="System Administration Console" subtitle="Platform governance, facility memberships, security auditing, and telemetry links" />
 
       <Card title="Blood requests by hospital" subtitle="Every request staff have made, the units asked for, and the units secured so far.">
         {!summary ? (
