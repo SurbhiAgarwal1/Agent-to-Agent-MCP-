@@ -5,6 +5,7 @@ import { getBloodRequest, updateBloodRequestStatus, orchestrateBloodRequest } fr
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ResponsesPanel from '../components/coordination/ResponsesPanel';
 import OrderStatusPanel from '../components/coordination/OrderStatusPanel';
+import BankCandidatesPanel from '../components/coordination/BankCandidatesPanel';
 import DonorCandidatesPanel from '../components/coordination/DonorCandidatesPanel';
 import { useVoiceCall } from '../components/coordination/VoiceCall';
 import { PageHeader, StatTile, StatusPill, UrgencyPill } from '../components/bc';
@@ -78,6 +79,7 @@ export default function BloodRequestDetailsPage() {
       <div style={{ display: 'grid', gap: '1rem' }}>
         <OrderStatusPanel requestId={requestId} />
         <ResponsesPanel requestId={requestId} onCall={closed ? null : voice.start} />
+        <BankCandidatesPanel requestId={requestId} disabled={closed} onCall={closed ? null : voice.start} />
         <DonorCandidatesPanel requestId={requestId} disabled={closed} onCall={closed ? null : voice.start} />
       </div>
       {voice.modal}

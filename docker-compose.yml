@@ -6,10 +6,14 @@ services:
     environment: &app_environment
       DATABASE_URL: sqlite:////app/data/blood_donation.db
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set in .env}
-      SERVICE_TO_SERVICE_TOKEN: ${SERVICE_TO_SERVICE_TOKEN:-}
+      SERVICE_TO_SERVICE_TOKEN: ${SERVICE_TO_SERVICE_TOKEN:?SERVICE_TO_SERVICE_TOKEN must be set in .env (32+ characters)}
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
       A2A_AGENT_URLS: http://coordinator-agent:8100,http://requirement-agent:8101,http://matching-agent:8102,http://location-agent:8103,http://notification-agent:8104,http://communication-agent:8105,http://calling-agent:8106,http://pharmacy-agent:8107,http://emergency-priority-agent:8108
       A2A_EXECUTION_MODE: ${A2A_EXECUTION_MODE:-distributed}
+      HOSPITAL_WEBHOOK_URL: http://backend:8000/api/v1/internal/response-events
+      OSM_DISCOVERY_ENABLED: ${OSM_DISCOVERY_ENABLED:-true}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
+      ORS_API_KEY: ${ORS_API_KEY:-}
       OBSERVABILITY_ENABLED: ${OBSERVABILITY_ENABLED:-true}
       OBSERVABILITY_METRICS_PORT: ${OBSERVABILITY_METRICS_PORT:-9464}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4318}
@@ -23,8 +27,8 @@ services:
       DONOR_API_URL: http://donor-data-api:8106
       DATA_APIS_ENABLED: ${DATA_APIS_ENABLED:-true}
       NOTIFICATION_CHANNEL: ${NOTIFICATION_CHANNEL:-console}
-      NOTIFICATION_PUBLIC_BASE_URL: ${NOTIFICATION_PUBLIC_BASE_URL:-http://localhost:8105}
-      NOTIFICATION_PUBLIC_DONOR_URL: ${NOTIFICATION_PUBLIC_DONOR_URL:-http://localhost:8106}
+      NOTIFICATION_PUBLIC_BASE_URL: ${NOTIFICATION_PUBLIC_BASE_URL:-http://localhost:8205}
+      NOTIFICATION_PUBLIC_DONOR_URL: ${NOTIFICATION_PUBLIC_DONOR_URL:-http://localhost:8206}
       NOTIFICATION_WEBHOOK_TOKEN: ${NOTIFICATION_WEBHOOK_TOKEN:-}
       NOTIFICATION_RESPONSE_TOKEN_TTL_SECONDS: ${NOTIFICATION_RESPONSE_TOKEN_TTL_SECONDS:-86400}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -51,6 +55,26 @@ services:
       timeout: 5s
       retries: 3
 
+  seed-blood-banks:
+    image: blood-donation-app:latest
+    build: {context: ., dockerfile: Dockerfile}
+    restart: "no"
+    command: ["sh", "-c", "test -f /app/data/blood_bank_data.db || python -m scripts.seed_blood_bank_data --blood-banks 100 --hospitals 50 --inventory-records 1600 --historical-requests 500 --reset"]
+    environment:
+      BLOOD_BANK_DATABASE_URL: sqlite:////app/data/blood_bank_data.db
+      DONOR_DATABASE_URL: sqlite:////tmp/unused_donor.db
+    volumes: [blood_bank_data:/app/data]
+
+  seed-donors:
+    image: blood-donation-app:latest
+    build: {context: ., dockerfile: Dockerfile}
+    restart: "no"
+    command: ["sh", "-c", "test -f /app/data/donor_data.db || python -m scripts.seed_donor_data --donors 2000 --donation-records 1000 --notification-records 500 --blood-bank-count 100 --reset"]
+    environment:
+      DONOR_DATABASE_URL: sqlite:////app/data/donor_data.db
+      BLOOD_BANK_DATABASE_URL: sqlite:////tmp/unused_bank.db
+    volumes: [donor_data:/app/data]
+
   blood-bank-data-api:
     image: blood-donation-app:latest
     build: {context: ., dockerfile: Dockerfile}
@@ -59,8 +83,10 @@ services:
     environment:
       BLOOD_BANK_DATABASE_URL: sqlite:////app/data/blood_bank_data.db
       BLOOD_BANK_API_PORT: 8105
+      SERVICE_TO_SERVICE_TOKEN: ${SERVICE_TO_SERVICE_TOKEN:?SERVICE_TO_SERVICE_TOKEN must be set in .env}
+      HOSPITAL_WEBHOOK_URL: http://backend:8000/api/v1/internal/response-events
       NOTIFICATION_CHANNEL: ${NOTIFICATION_CHANNEL:-console}
-      NOTIFICATION_PUBLIC_BASE_URL: ${NOTIFICATION_PUBLIC_BASE_URL:-http://localhost:8105}
+      NOTIFICATION_PUBLIC_BASE_URL: ${NOTIFICATION_PUBLIC_BASE_URL:-http://localhost:8205}
       NOTIFICATION_WEBHOOK_TOKEN: ${NOTIFICATION_WEBHOOK_TOKEN:-}
       NOTIFICATION_RESPONSE_TOKEN_TTL_SECONDS: ${NOTIFICATION_RESPONSE_TOKEN_TTL_SECONDS:-86400}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -74,8 +100,10 @@ services:
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
       TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
     volumes: [blood_bank_data:/app/data]
-    ports: ["127.0.0.1:8105:8105"]
+    ports: ["127.0.0.1:8205:8105"]
     expose: ["8105"]
+    depends_on:
+      seed-blood-banks: {condition: service_completed_successfully}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8105/health')"]
       interval: 15s
@@ -90,8 +118,10 @@ services:
     environment:
       DONOR_DATABASE_URL: sqlite:////app/data/donor_data.db
       DONOR_API_PORT: 8106
+      SERVICE_TO_SERVICE_TOKEN: ${SERVICE_TO_SERVICE_TOKEN:?SERVICE_TO_SERVICE_TOKEN must be set in .env}
+      HOSPITAL_WEBHOOK_URL: http://backend:8000/api/v1/internal/response-events
       NOTIFICATION_CHANNEL: ${NOTIFICATION_CHANNEL:-console}
-      NOTIFICATION_PUBLIC_DONOR_URL: ${NOTIFICATION_PUBLIC_DONOR_URL:-http://localhost:8106}
+      NOTIFICATION_PUBLIC_DONOR_URL: ${NOTIFICATION_PUBLIC_DONOR_URL:-http://localhost:8206}
       NOTIFICATION_WEBHOOK_TOKEN: ${NOTIFICATION_WEBHOOK_TOKEN:-}
       NOTIFICATION_RESPONSE_TOKEN_TTL_SECONDS: ${NOTIFICATION_RESPONSE_TOKEN_TTL_SECONDS:-86400}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -105,8 +135,10 @@ services:
       TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
       TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
     volumes: [donor_data:/app/data]
-    ports: ["127.0.0.1:8106:8106"]
+    ports: ["127.0.0.1:8206:8106"]
     expose: ["8106"]
+    depends_on:
+      seed-donors: {condition: service_completed_successfully}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8106/health')"]
       interval: 15s
@@ -134,6 +166,7 @@ services:
       GEMINI_MAX_RETRIES: ${GEMINI_MAX_RETRIES:-2}
       OTEL_SERVICE_NAME: coordinator-agent
     volumes: [blood_data:/app/data]
+    ports: ["127.0.0.1:8100:8100"]
     expose: ["8100", "9464"]
     depends_on: [mcp, backend, jaeger]
     healthcheck:
@@ -154,6 +187,7 @@ services:
       MCP_URL: http://mcp:8001/mcp
       OTEL_SERVICE_NAME: requirement-agent
     volumes: [blood_data:/app/data]
+    ports: ["127.0.0.1:8101:8101"]
     expose: ["8101", "9464"]
     depends_on: [mcp, backend, jaeger]
     healthcheck:
@@ -175,6 +209,7 @@ services:
       MCP_URL: http://mcp:8001/mcp
       OTEL_SERVICE_NAME: matching-agent
     volumes: [blood_data:/app/data]
+    ports: ["127.0.0.1:8102:8102"]
     expose: ["8102", "9464"]
     depends_on: [mcp, backend, jaeger]
     healthcheck:
@@ -195,6 +230,7 @@ services:
       MCP_URL: http://mcp:8001/mcp
       OTEL_SERVICE_NAME: location-agent
     volumes: [blood_data:/app/data]
+    ports: ["127.0.0.1:8103:8103"]
     expose: ["8103", "9464"]
     depends_on: [mcp, backend, jaeger]
     healthcheck:
@@ -215,6 +251,7 @@ services:
       MCP_URL: http://mcp:8001/mcp
       OTEL_SERVICE_NAME: notification-agent
     volumes: [blood_data:/app/data]
+    ports: ["127.0.0.1:8104:8104"]
     expose: ["8104", "9464"]
     depends_on: [mcp, backend, jaeger]
     healthcheck:
@@ -234,6 +271,7 @@ services:
       COMMUNICATIONAGENT_A2A_URL: http://communication-agent:8105/a2a
       OTEL_SERVICE_NAME: communication-agent
     volumes: [blood_data:/app/data]
+    ports: ["127.0.0.1:8105:8105"]
     expose: ["8105", "9464"]
     depends_on: [mcp, backend, jaeger]
     healthcheck:
@@ -253,6 +291,7 @@ services:
       CALLINGAGENT_A2A_URL: http://calling-agent:8106/a2a
       OTEL_SERVICE_NAME: calling-agent
     volumes: [blood_data:/app/data]
+    ports: ["127.0.0.1:8106:8106"]
     expose: ["8106", "9464"]
     depends_on: [mcp, backend, jaeger]
     healthcheck:
@@ -272,6 +311,7 @@ services:
       PHARMACYAGENT_A2A_URL: http://pharmacy-agent:8107/a2a
       OTEL_SERVICE_NAME: pharmacy-agent
     volumes: [blood_data:/app/data]
+    ports: ["127.0.0.1:8107:8107"]
     expose: ["8107", "9464"]
     depends_on: [mcp, backend, jaeger]
     healthcheck:
@@ -291,6 +331,7 @@ services:
       EMERGENCY_PRIORITYAGENT_A2A_URL: http://emergency-priority-agent:8108/a2a
       OTEL_SERVICE_NAME: emergency-priority-agent
     volumes: [blood_data:/app/data]
+    ports: ["127.0.0.1:8108:8108"]
     expose: ["8108", "9464"]
     depends_on: [mcp, jaeger]
     healthcheck:

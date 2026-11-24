@@ -49,7 +49,7 @@ export default function DonorCandidatesPanel({ requestId, disabled, onCall }) {
               const [label, tone] = STATE[d.state] || [d.state, 'gray'];
               return (
                 <tr key={d.donor_id}>
-                  <td style={{ whiteSpace: 'nowrap' }}>{onCall && <CallButton onCall={onCall} source={{ source_type: 'DONOR', source_id: d.donor_id, name: d.name, distance_km: d.distance_km }} />}{' '}{d.state === 'not_notified' && !disabled && (
+                  <td>{d.state === 'not_notified' && !disabled && (
                     <input type="checkbox" aria-label={`Select ${d.name}`} checked={Boolean(picked[d.donor_id])} onChange={(e) => setPicked((p) => ({ ...p, [d.donor_id]: e.target.checked }))} />)}</td>
                   <td><strong>{d.name}</strong>{d.has_login && <span className="bc-pill bc-p-blue" style={{ marginLeft: 6 }}>Has account</span>}<br /><small>{d.city}</small></td>
                   <td>{d.blood_group}</td>

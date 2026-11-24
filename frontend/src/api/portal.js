@@ -35,3 +35,7 @@ export const confirmDelivery = (requestId) =>
 export const getDonorCandidates = (requestId) => apiClient.get(`/api/v1/blood-requests/${requestId}/donor-candidates`);
 export const alertDonors = (requestId, donorIds) =>
   apiClient.post(`/api/v1/blood-requests/${requestId}/alert-donors`, donorIds ? { donor_ids: donorIds } : {});
+
+export const getBankCandidates = (requestId) => apiClient.get(`/api/v1/blood-requests/${requestId}/bank-candidates`);
+export const alertBanks = (requestId, bankIds) =>
+  apiClient.post(`/api/v1/blood-requests/${requestId}/alert-banks`, bankIds ? { bank_ids: bankIds } : {});

@@ -15,7 +15,7 @@ from app.models.blood_request import BloodRequest
 from app.models.hospital_alert import HospitalAlert
 from app.models.membership import HospitalMembership
 from app.models.user import User, UserRole
-from app.services import donor_alerts, order_status, response_sync
+from app.services import bank_alerts, donor_alerts, order_status, response_sync
 
 router = APIRouter()
 STAFF = [UserRole.HOSPITAL_STAFF, UserRole.ADMIN]
@@ -153,6 +153,40 @@ def alert_nearby_donors(request_id: int, body: AlertDonors | None = None, radius
             continue
     return {"request_id": request_id, "donors_found": len(ranked), "notified": sent,
             "message": f"Alerted {sent} donor(s)." if sent else "No eligible donors were found nearby."}
+
+
+@router.get("/blood-requests/{request_id}/bank-candidates", tags=["Blood Requests"])
+def bank_candidates(request_id: int, radius_km: float = Query(50, gt=0, le=200), limit: int = Query(12, ge=1, le=50),
+                    db: Session = Depends(get_db), user: User = Depends(require_role(STAFF))):
+    """Nearby blood banks holding compatible stock, with whether each was already notified and what it answered."""
+    request = _own_request(db, user, request_id)
+    hospital = _hospital_with_location(db, request)
+    state = {int(n["blood_bank_id"]): n.get("response_status", "pending") for n in response_sync.fetch_notifications(request_id)["banks"]}
+    out = []
+    for b in bank_alerts.candidates(db, request, hospital, radius_km, limit):
+        out.append({"bank_id": int(b["id"]), "name": b.get("name"), "city": b.get("city"), "distance_km": b.get("distance_km"),
+                    "blood_group": b["inventory_group"], "units_available": b["units_available"], "has_login": b["has_login"],
+                    "phone": b.get("contact_number"), "eta_minutes": round((b.get("distance_km") or 0) / 25 * 60) + 1,
+                    "state": state.get(int(b["id"]), "not_notified")})
+    return {"request_id": request_id, "units_required": request.units_required, "banks": out}
+
+
+class AlertBanks(BaseModel):
+    bank_ids: list[int] | None = None
+
+
+@router.post("/blood-requests/{request_id}/alert-banks", tags=["Blood Requests"])
+def alert_nearby_banks(request_id: int, body: AlertBanks | None = None, radius_km: float = Query(50, gt=0, le=200),
+                       limit: int = Query(3, ge=1, le=50), db: Session = Depends(get_db), user: User = Depends(require_role(STAFF))):
+    """Notify the chosen blood banks (or the nearest ones); they answer in their own dashboard."""
+    request = _own_request(db, user, request_id)
+    hospital = _hospital_with_location(db, request)
+    ranked = bank_alerts.candidates(db, request, hospital, radius_km, 50)
+    if body and body.bank_ids:
+        ranked = [b for b in ranked if int(b["id"]) in set(body.bank_ids)]
+    else:
+        ranked = ranked[:limit]
+    return bank_alerts.alert_banks(db, request, hospital, ranked, radius_km)
 
 
 @router.post("/blood-requests/{request_id}/confirm-delivery", tags=["Blood Requests"])
