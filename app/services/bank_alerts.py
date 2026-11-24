@@ -1,4 +1,5 @@
 """Nearby blood banks that hold compatible stock for a request, and notifying them (they answer in their dashboard)."""
+import time
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
@@ -8,14 +9,21 @@ from app.services import party_service as ps
 from app.services.compatibility import get_compatible_donor_groups
 
 COMPONENT = "packed_red_blood_cells"
+_INVENTORY_CACHE: dict[int, tuple[float, list]] = {}
+_CACHE_SECONDS = 10
 
 
 def _stock(bank_id: int, groups: list[str]):
     """Best usable compatible stock at one bank: (group, free_units). Exact group first, expired stock ignored."""
-    try:
-        items = ps.call("GET", f"{ps.bank_url()}/api/v1/blood-banks/{bank_id}/inventory", params={"component_type": COMPONENT}).get("items", [])
-    except HTTPException:
-        return None, 0
+    hit = _INVENTORY_CACHE.get(bank_id)
+    if hit and time.time() - hit[0] < _CACHE_SECONDS:
+        items = hit[1]
+    else:
+        try:
+            items = ps.call("GET", f"{ps.bank_url()}/api/v1/blood-banks/{bank_id}/inventory", params={"component_type": COMPONENT}).get("items", [])
+        except HTTPException:
+            return None, 0
+        _INVENTORY_CACHE[bank_id] = (time.time(), items)
     today = datetime.now(timezone.utc).date().isoformat()
     free = {}
     for i in items:

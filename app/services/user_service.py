@@ -1,6 +1,7 @@
 """User creation service providing reusable account registration logic."""
 
 from typing import Optional
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.models.user import User, UserRole
 from app.auth.utils import hash_password
@@ -32,7 +33,7 @@ def create_user(
     if clean_role not in UserRole.ALL_ROLES:
         raise ValueError(f"Invalid role '{role}'. Must be one of: {UserRole.ALL_ROLES}")
 
-    existing_user = db.query(User).filter(User.email == clean_email).first()
+    existing_user = db.query(User).filter(func.lower(User.email) == clean_email.lower()).first()
     if existing_user:
         raise ValueError("An account with this email already exists.")
 

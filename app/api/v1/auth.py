@@ -1,8 +1,11 @@
 """Authentication and Audit Log API Endpoints (Part 15)."""
 
 from typing import List, Optional
+import os
 import secrets
+import time
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
@@ -36,7 +39,7 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
         )
 
     # Validate the role's profile and make sure the email is free BEFORE creating anything in the data services.
-    if db.query(User).filter(User.email == payload.email.strip()).first():
+    if db.query(User).filter(func.lower(User.email) == payload.email.strip().lower()).first():
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="An account with this email already exists.")
     from app.models.party_link import PartyLink
     from app.services import party_service
@@ -151,17 +154,47 @@ def list_users(db: Session = Depends(get_db), current_user: User = Depends(requi
             for u in db.query(User).order_by(User.id.asc()).all()]
 
 
+# Slow down password guessing: too many failed logins for one email in a short time are refused for a while.
+_LOGIN_FAILURES: dict[str, list[float]] = {}
+_MAX_LOGIN_FAILURES = int(os.getenv("LOGIN_MAX_FAILURES", "8"))
+_LOGIN_WINDOW_SECONDS = int(os.getenv("LOGIN_FAILURE_WINDOW_SECONDS", "600"))
+
+
+def _recent_failures(email_key: str) -> list[float]:
+    cutoff = time.time() - _LOGIN_WINDOW_SECONDS
+    recent = [t for t in _LOGIN_FAILURES.get(email_key, []) if t > cutoff]
+    if recent:
+        _LOGIN_FAILURES[email_key] = recent
+    else:
+        _LOGIN_FAILURES.pop(email_key, None)
+    return recent
+
+
+def _check_login_allowed(email_key: str) -> None:
+    if len(_recent_failures(email_key)) >= _MAX_LOGIN_FAILURES:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                            detail="Too many failed sign-in attempts. Please wait a few minutes and try again.")
+
+
+def _record_login_failure(email_key: str) -> None:
+    _LOGIN_FAILURES.setdefault(email_key, []).append(time.time())
+
+
 @router.post("/login", response_model=Token)
 def login(payload: UserLogin, db: Session = Depends(get_db)):
     """Authenticate credentials and generate JWT access token."""
-    user = db.query(User).filter(User.email == payload.email).first()
+    email_key = payload.email.strip().lower()
+    _check_login_allowed(email_key)
+    user = db.query(User).filter(func.lower(User.email) == email_key).first()
     if not user or not verify_password(payload.password, user.hashed_password):
+        _record_login_failure(email_key)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    _LOGIN_FAILURES.pop(email_key, None)
     token = create_access_token(data={"sub": str(user.id), "email": user.email, "role": user.role})
     return {
         "access_token": token,
