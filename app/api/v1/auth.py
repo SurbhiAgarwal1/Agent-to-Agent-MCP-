@@ -209,8 +209,37 @@ def login(payload: UserLogin, db: Session = Depends(get_db)):
     }
 
 
+def _profile_names(db: Session, user: User) -> dict:
+    """Look up the real name behind a login: donor name, blood bank name or hospital name."""
+    from app.models.party_link import PartyLink
+    from app.services import party_service as ps
+    name, organization, details = None, None, {}
+    link = db.query(PartyLink).filter(PartyLink.user_id == user.id).first()
+    try:
+        if link and link.kind == "donor":
+            d = ps.call("GET", f"{ps.donor_url()}/api/v1/donors/{link.external_id}")
+            name = d.get("name")
+            details = {k: d.get(k) for k in ("blood_group", "city") if d.get(k)}
+        elif link and link.kind == "blood_bank":
+            b = ps.call("GET", f"{ps.bank_url()}/api/v1/blood-banks/{link.external_id}")
+            name = organization = b.get("name")
+            details = {k: b.get(k) for k in ("address", "city", "contact_number") if b.get(k)}
+    except Exception:  # data service down: fall back to the email name below
+        pass
+    if user.role == UserRole.HOSPITAL_STAFF:
+        member = next((m for m in getattr(user, "hospital_memberships", []) if m.is_active), None)
+        hospital = db.get(Hospital, member.hospital_id) if member else None
+        if hospital:
+            organization = hospital.name
+            name = name or hospital.name
+            details = {"address": hospital.address} if hospital.address else {}
+    if not name:
+        name = "Administrator" if user.role == UserRole.ADMIN else user.email.split("@")[0]
+    return {"name": name, "organization": organization, "details": details}
+
+
 @router.get("/me", response_model=UserResponse)
-def get_current_user_profile(current_user: User = Depends(get_current_user)):
+def get_current_user_profile(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Retrieve profile of currently authenticated user."""
     active_hospitals = [
         m.hospital_id for m in getattr(current_user, "hospital_memberships", []) if m.is_active
@@ -224,6 +253,7 @@ def get_current_user_profile(current_user: User = Depends(get_current_user)):
         role=current_user.role,
         hospital_ids=active_hospitals,
         bank_ids=active_banks,
+        **_profile_names(db, current_user),
     )
 
 

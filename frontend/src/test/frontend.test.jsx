@@ -620,7 +620,7 @@ describe('6. Admin Governance & Audit Logs', () => {
     });
   });
 
-  it('ProfilePage displays user credentials and facility memberships', () => {
+  it('ProfilePage displays the account details', () => {
     mockUseAuth.mockReturnValue({
       user: { id: 5, email: 'dr.smith@metro.org', role: 'HOSPITAL_STAFF', is_active: true, hospital_ids: [1, 2], bank_ids: [] },
       logout: vi.fn(),
@@ -634,11 +634,10 @@ describe('6. Admin Governance & Audit Logs', () => {
 
     expect(screen.getByRole('heading', { name: /^Profile$/i })).toBeInTheDocument();
     expect(screen.getByText('Account Details')).toBeInTheDocument();
-    expect(screen.getByText('Facility Access')).toBeInTheDocument();
     expect(screen.getByText('Account Actions')).toBeInTheDocument();
     expect(screen.queryByText(/session token/i)).not.toBeInTheDocument();
     expect(screen.getByText('dr.smith@metro.org')).toBeInTheDocument();
-    expect(screen.getByText('Hospital #1')).toBeInTheDocument();
-    expect(screen.getByText('Hospital #2')).toBeInTheDocument();
+    expect(screen.getByText('Hospital staff')).toBeInTheDocument();
+    expect(screen.getByText('Active')).toBeInTheDocument();
   });
 });

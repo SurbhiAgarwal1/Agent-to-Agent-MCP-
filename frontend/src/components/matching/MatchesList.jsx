@@ -119,9 +119,9 @@ export default function MatchesList({
                           }}
                           disabled={actionLoading}
                           onClick={() => onCallVoice(m)}
-                          title="Trigger automated Voice Agent call to this source"
+                          title="Call this source"
                         >
-                          <span>📞</span> Call Agent
+                          <span>📞</span> Call
                         </button>
                       )}
                       {canComplete && onComplete && (

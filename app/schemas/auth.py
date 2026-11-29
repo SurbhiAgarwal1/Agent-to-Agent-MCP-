@@ -54,6 +54,9 @@ class UserResponse(BaseModel):
     role: str
     hospital_ids: List[int] = Field(default_factory=list)
     bank_ids: List[int] = Field(default_factory=list)
+    name: Optional[str] = None            # the donor / blood bank / hospital name entered at sign-up
+    organization: Optional[str] = None    # hospital or blood bank the account belongs to
+    details: dict = Field(default_factory=dict)
 
 
 class MembershipGrant(BaseModel):
