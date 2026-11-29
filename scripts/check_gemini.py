@@ -12,7 +12,7 @@ SAMPLE = "We urgently need 3 units of O negative blood at Narayana Health City h
 def main() -> int:
     provider = os.getenv("LLM_PROVIDER", "mock").strip().lower()
     print(f"LLM_PROVIDER = {provider}")
-    print(f"GEMINI_API_KEY set = {bool(os.getenv('GEMINI_API_KEY'))}   model = {os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')}")
+    print(f"GEMINI_API_KEY set = {bool(os.getenv('GEMINI_API_KEY'))}   model = {os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite')}")
     if provider != "gemini":
         print("FAIL: LLM_PROVIDER is not 'gemini'. Set LLM_PROVIDER=gemini in .env and restart.")
         return 1

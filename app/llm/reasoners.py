@@ -183,8 +183,8 @@ class GeminiReasoner(LLMReasoner):
         sleep=time.sleep,
     ) -> None:
         self.api_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY")
-        self.model = model or os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
-        self.timeout_seconds = timeout_seconds or float(os.getenv("GEMINI_TIMEOUT_SECONDS", "20"))
+        self.model = model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+        self.timeout_seconds = timeout_seconds or float(os.getenv("GEMINI_TIMEOUT_SECONDS", "25"))
         self.max_retries = max(0, max_retries if max_retries is not None else int(os.getenv("GEMINI_MAX_RETRIES", "2")))
         self._client = client
         self._sleep = sleep

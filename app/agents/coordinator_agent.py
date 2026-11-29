@@ -104,7 +104,7 @@ class CoordinatorAgent:
         """Use the configured provider and validate its untrusted structured output."""
         started = time.perf_counter()
         provider = "mock" if isinstance(self.reasoner, MockReasoner) else "gemini"
-        model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash") if provider == "gemini" else "deterministic-mock"
+        model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite") if provider == "gemini" else "deterministic-mock"
         attrs = {"provider": provider, "model": model}
         status = "error"
         with _TRACER.start_as_current_span(
@@ -127,7 +127,7 @@ class CoordinatorAgent:
                     failed_provider = "gemini" if provider == "mock" else "unknown"
                     failed_attrs = {
                         "provider": failed_provider,
-                        "model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
+                        "model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
                     }
                     LLM_REQUESTS.add(1, {**failed_attrs, "status": "error"})
                     LLM_ERRORS.add(1, {**failed_attrs, "status": "fallback"})
