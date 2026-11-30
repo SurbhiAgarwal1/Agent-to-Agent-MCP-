@@ -341,6 +341,7 @@ services:
       GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-25}
       GEMINI_MAX_RETRIES: ${GEMINI_MAX_RETRIES:-2}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      FOLLOWUP_MINUTES: ${FOLLOWUP_MINUTES:-7}
       COORDINATORAGENT_BASE_URL: http://coordinator-agent:8100
       REQUIREMENTAGENT_BASE_URL: http://requirement-agent:8101
       MATCHINGAGENT_BASE_URL: http://matching-agent:8102

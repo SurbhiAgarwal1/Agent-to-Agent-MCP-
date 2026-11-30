@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8000
     database_url: str = "sqlite:///./blood_donation.db"
+    # Automatic follow-up: if no blood bank has confirmed this many minutes after an order, alert donors. 0 turns it off.
+    followup_minutes: float = 7
+    followup_check_seconds: int = 20
     
     jwt_secret_key: str
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000"

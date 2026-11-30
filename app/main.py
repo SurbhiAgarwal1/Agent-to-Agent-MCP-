@@ -15,7 +15,16 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     """Application lifespan context: auto-creates tables on startup."""
     init_db()
-    yield
+    task = None
+    if settings.followup_minutes > 0:
+        import asyncio
+        from app.services.followup import followup_loop
+        task = asyncio.create_task(followup_loop(settings.followup_minutes, settings.followup_check_seconds))
+    try:
+        yield
+    finally:
+        if task:
+            task.cancel()
 
 
 app = FastAPI(
