@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import Button from '../components/common/Button';
+import AddressPicker from '../components/common/AddressPicker';
 import { homeForRole } from '../utils/roles';
 
 const GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -25,35 +26,38 @@ export default function SignupPage() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [f, setF] = useState({
-    name: '', age: '', blood_group: 'O+', city: '', latitude: '', longitude: '',
+    name: '', age: '', blood_group: 'O+', city: '', district: '', state: '', pin_code: '', latitude: '', longitude: '',
     organization_name: '', address: '', contact_number: '',
   });
   const [stock, setStock] = useState({});
-  const [geoMsg, setGeoMsg] = useState('');
   const setField = (k) => (e) => setF((prev) => ({ ...prev, [k]: e.target.value }));
 
-  const useMyLocation = () => {
-    if (!navigator.geolocation) { setGeoMsg('Location is not available in this browser.'); return; }
-    setGeoMsg('Finding your location...');
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setF((prev) => ({ ...prev, latitude: pos.coords.latitude.toFixed(5), longitude: pos.coords.longitude.toFixed(5) }));
-        setGeoMsg('Location filled in.');
-      },
-      () => setGeoMsg('Could not read your location. Type the latitude and longitude instead.'),
-    );
-  };
+  // Picking an address (or detecting it) fills the address text, city/state/pin and the hidden coordinates.
+  const onPick = (p) => setF((prev) => {
+    if (p.partial) return { ...prev, latitude: p.latitude ?? prev.latitude, longitude: p.longitude ?? prev.longitude };
+    return {
+      ...prev,
+      address: p.address || prev.address,
+      city: p.city || prev.city,
+      district: p.district || prev.district,
+      state: p.state || prev.state,
+      pin_code: p.pin_code || prev.pin_code,
+      latitude: String(p.latitude), longitude: String(p.longitude),
+    };
+  });
+  // typing again invalidates the previously picked point
+  const onAddressText = (v) => setF((prev) => ({ ...prev, address: v, latitude: '', longitude: '' }));
 
   const buildExtra = () => {
     const lat = parseFloat(f.latitude);
     const lon = parseFloat(f.longitude);
     if (role === 'USER') {
-      return { name: f.name.trim(), age: parseInt(f.age, 10), blood_group: f.blood_group, city: f.city.trim(), latitude: lat, longitude: lon };
+      return { name: f.name.trim(), age: parseInt(f.age, 10), blood_group: f.blood_group, city: f.city.trim(), district: f.district, state: f.state, pin_code: f.pin_code, address: f.address.trim(), latitude: lat, longitude: lon };
     }
     if (role === 'BLOOD_BANK_STAFF') {
       const initial_stock = {};
       Object.entries(stock).forEach(([g, v]) => { const n = parseInt(v, 10); if (n > 0) initial_stock[g] = n; });
-      return { organization_name: f.organization_name.trim(), address: f.address.trim(), city: f.city.trim(), latitude: lat, longitude: lon, contact_number: f.contact_number.trim(), initial_stock };
+      return { organization_name: f.organization_name.trim(), address: f.address.trim(), city: f.city.trim(), district: f.district, state: f.state, pin_code: f.pin_code, latitude: lat, longitude: lon, contact_number: f.contact_number.trim(), initial_stock };
     }
     if (role === 'HOSPITAL_STAFF' && f.organization_name.trim()) {
       return { organization_name: f.organization_name.trim(), address: f.address.trim(), latitude: Number.isFinite(lat) ? lat : undefined, longitude: Number.isFinite(lon) ? lon : undefined };
@@ -61,16 +65,9 @@ export default function SignupPage() {
     return {};
   };
 
-  const locationFields = (
-    <div className="form-group">
-      <label className="form-label">Location</label>
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <input aria-label="Latitude" className="form-input" style={{ flex: 1, minWidth: 120 }} placeholder="Latitude" value={f.latitude} onChange={setField('latitude')} />
-        <input aria-label="Longitude" className="form-input" style={{ flex: 1, minWidth: 120 }} placeholder="Longitude" value={f.longitude} onChange={setField('longitude')} />
-        <Button type="button" variant="outline" onClick={useMyLocation}>Use my current location</Button>
-      </div>
-      {geoMsg && <small className="form-help">{geoMsg}</small>}
-    </div>
+  const addressPicker = (label) => (
+    <AddressPicker id="su-address" label={label} value={f.address} onTextChange={onAddressText} onPick={onPick}
+      latitude={f.latitude} longitude={f.longitude} required />
   );
 
   const handleSubmit = async (e) => {
@@ -96,7 +93,7 @@ export default function SignupPage() {
 
     const needsLocation = role === 'USER' || role === 'BLOOD_BANK_STAFF';
     if (needsLocation && (!Number.isFinite(parseFloat(f.latitude)) || !Number.isFinite(parseFloat(f.longitude)))) {
-      setError('Please provide your location (latitude and longitude, or use the location button).');
+      setError('Please choose your address from the suggestions, or use your current location.');
       return;
     }
     if (role === 'USER' && (!f.name.trim() || !f.age || !f.city.trim())) {
@@ -206,7 +203,7 @@ export default function SignupPage() {
                 </div>
                 <div className="form-group"><label className="form-label" htmlFor="su-city">City</label>
                   <input id="su-city" className="form-input" value={f.city} onChange={setField('city')} /></div>
-                {locationFields}
+                {addressPicker('Your address')}
               </>
             )}
 
@@ -214,15 +211,13 @@ export default function SignupPage() {
               <>
                 <div className="form-group"><label className="form-label" htmlFor="su-org">Blood bank name</label>
                   <input id="su-org" className="form-input" value={f.organization_name} onChange={setField('organization_name')} /></div>
-                <div className="form-group"><label className="form-label" htmlFor="su-addr">Address</label>
-                  <input id="su-addr" className="form-input" value={f.address} onChange={setField('address')} /></div>
+                {addressPicker('Blood bank address')}
                 <div style={{ display: 'flex', gap: '0.75rem' }}>
                   <div className="form-group" style={{ flex: 1 }}><label className="form-label" htmlFor="su-bcity">City</label>
                     <input id="su-bcity" className="form-input" value={f.city} onChange={setField('city')} /></div>
                   <div className="form-group" style={{ flex: 1 }}><label className="form-label" htmlFor="su-phone">Contact number</label>
                     <input id="su-phone" className="form-input" value={f.contact_number} onChange={setField('contact_number')} /></div>
                 </div>
-                {locationFields}
                 <div className="form-group">
                   <label className="form-label">Opening stock (units, optional)</label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem' }}>
@@ -244,9 +239,7 @@ export default function SignupPage() {
                   <small className="form-help">Fill this in to create your hospital automatically.</small></div>
                 {f.organization_name.trim() && (
                   <>
-                    <div className="form-group"><label className="form-label" htmlFor="su-haddr">Hospital address</label>
-                      <input id="su-haddr" className="form-input" value={f.address} onChange={setField('address')} /></div>
-                    {locationFields}
+                    {addressPicker('Hospital address')}
                   </>
                 )}
               </>

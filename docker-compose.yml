@@ -365,6 +365,19 @@ services:
     depends_on:
       backend: {condition: service_healthy}
 
+  # Optional HTTPS (needed for the browser's "current location"): docker compose --profile https up -d
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [frontend]
+
   jaeger:
     image: jaegertracing/jaeger:2.11.0
     restart: unless-stopped
@@ -404,3 +417,4 @@ volumes:
   donor_data:
   prometheus_data:
   grafana_data:
+  caddy_data:
