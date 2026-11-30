@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { getRequestSummary } from '../api/admin';
 import Card from '../components/common/Card';
 import { PageHeader } from '../components/bc';
@@ -116,10 +116,6 @@ export default function AdminDashboardPage() {
   const [telemetry, setTelemetry] = useState(DEFAULT_TELEMETRY);
   const [verifying, setVerifying] = useState(false);
   const [verifyBanner, setVerifyBanner] = useState('');
-  const [iframeTick, setIframeTick] = useState(1);
-  const [searchParams] = useSearchParams();
-  const requestedView = searchParams.get('view');
-  const [activeIframeView, setActiveIframeView] = useState(['grafana', 'jaeger', 'prometheus'].includes(requestedView) ? requestedView : 'grafana');
   const [summary, setSummary] = useState(null);
   useEffect(() => {
     let live = true;
@@ -128,14 +124,6 @@ export default function AdminDashboardPage() {
     const t = setInterval(load, 8000);
     return () => { live = false; clearInterval(t); };
   }, []);
-  useEffect(() => {
-    if (['grafana', 'jaeger', 'prometheus'].includes(requestedView)) {
-      setActiveIframeView(requestedView);
-      setShowIframe(true);
-      setTimeout(() => document.getElementById('observability')?.scrollIntoView({ behavior: 'smooth' }), 400);
-    }
-  }, [requestedView]);
-  const [showIframe, setShowIframe] = useState(true);
 
   const applyTelemetryPayload = (data) => {
     if (data && data.totals) {
@@ -163,7 +151,6 @@ export default function AdminDashboardPage() {
       if (res && res.ok) {
         const data = await res.json();
         applyTelemetryPayload(data);
-        setIframeTick((t) => t + 1);
       }
     } catch (_err) {
       // Keep fallback telemetry in unit test / offline mode
@@ -181,9 +168,8 @@ export default function AdminDashboardPage() {
         if (res && res.ok) {
           const data = await res.json();
           applyTelemetryPayload(data);
-          setIframeTick((t) => t + 1);
-          setVerifyBanner(
-            '✅ All 5 A2A Agents (Coordinator, Requirement, Matching, Location P2P, Notification) + MCP Server verified! Prometheus & Grafana metrics updated.'
+            setVerifyBanner(
+            '✅ All 5 A2A Agents (Coordinator, Requirement, Matching, Location P2P, Notification) + MCP Server verified! Agent status updated.'
           );
           setVerifying(false);
           return;
@@ -206,39 +192,10 @@ export default function AdminDashboardPage() {
     ['Prometheus', prometheusUrl, 'Metrics collection and alert rules', 'prometheus'],
   ];
 
-  const statPanels = [
-    {
-      label: 'HTTP Gateway Requests',
-      value: Math.round(telemetry.totals.http_requests || 0),
-      sub: `Avg Latency: ${telemetry.averages_ms.http || 0} ms`,
-      color: '#3b82f6',
-    },
-    {
-      label: 'Coordinator Workflows',
-      value: Math.round(telemetry.totals.workflows || 0),
-      sub: `Avg Duration: ${telemetry.averages_ms.workflow || 0} ms`,
-      color: '#10b981',
-    },
-    {
-      label: 'A2A Agent Hops',
-      value: Math.round(telemetry.totals.a2a_requests || 0),
-      sub: `Avg Hop: ${telemetry.averages_ms.a2a || 0} ms`,
-      color: '#8b5cf6',
-    },
-    {
-      label: 'MCP Tool Executions',
-      value: Math.round(telemetry.totals.mcp_calls || 0),
-      sub: `Avg Tool Call: ${telemetry.averages_ms.mcp || 0} ms`,
-      color: '#f59e0b',
-    },
-  ];
-
   const agentsList =
     telemetry.verification && Array.isArray(telemetry.verification.agents)
       ? telemetry.verification.agents
       : DEFAULT_AGENTS;
-
-  const currentEmbedUrl = `${apiBaseUrl}/api/v1/telemetry/embed?view=${activeIframeView}&t=${iframeTick}`;
 
   return (
     <div>
@@ -346,7 +303,7 @@ export default function AdminDashboardPage() {
           Technical operations for the Coordinator Agent, A2A communication, MCP tools, LLM reasoning, metrics, and distributed tracing.
         </p>
 
-        {/* External Links + Iframe View Switcher Cards */}
+        {/* Links to the observability tools */}
         <div
           style={{
             display: 'grid',
@@ -355,14 +312,14 @@ export default function AdminDashboardPage() {
             marginBottom: '1.5rem',
           }}
         >
-          {telemetryLinks.map(([name, href, description, viewKey]) => {
+          {telemetryLinks.map(([name, href, description]) => {
             return (
               <div
                 key={name}
                 style={{
                   padding: '1rem',
                   borderRadius: '6px',
-                  border: activeIframeView === viewKey ? '2px solid #2563eb' : '1px solid var(--border-color)',
+                  border: '1px solid var(--border-color)',
                   backgroundColor: 'var(--color-bg)',
                 }}
               >
@@ -381,17 +338,6 @@ export default function AdminDashboardPage() {
                     >
                       Open {name} ↗
                     </a>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={() => {
-                        setActiveIframeView(viewKey);
-                        setShowIframe(true);
-                        setIframeTick((t) => t + 1);
-                      }}
-                    >
-                      Embed {name} (iframe)
-                    </button>
                   </div>
                 ) : (
                   <span className="text-secondary" style={{ fontSize: '0.875rem' }}>
@@ -501,154 +447,6 @@ export default function AdminDashboardPage() {
               </div>
             ))}
           </div>
-        </div>
-
-        {/* Built-in Grafana & Prometheus Live Telemetry Summary */}
-        <div
-          style={{
-            padding: '1.25rem',
-            borderRadius: '8px',
-            backgroundColor: '#0f172a',
-            color: '#f8fafc',
-            marginBottom: '1.5rem',
-            border: '1px solid #1e293b',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <div>
-              <div style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc' }}>
-                Grafana &amp; Prometheus Live Telemetry Panel (OpenTelemetry SDK)
-              </div>
-              <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                Scrape Target: {telemetry.scrape_endpoint} &bull; All 6 Services Instrumented
-              </div>
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-              gap: '0.875rem',
-              marginBottom: '1rem',
-            }}
-          >
-            {statPanels.map((panel) => (
-              <div
-                key={panel.label}
-                style={{
-                  padding: '0.875rem 1rem',
-                  borderRadius: '6px',
-                  backgroundColor: '#1e293b',
-                  borderLeft: `4px solid ${panel.color}`,
-                }}
-              >
-                <div style={{ fontSize: '0.75rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  {panel.label}
-                </div>
-                <div style={{ fontSize: '1.65rem', fontWeight: 700, color: '#ffffff', margin: '0.25rem 0' }}>
-                  {panel.value}
-                </div>
-                <div style={{ fontSize: '0.75rem', color: panel.color, fontWeight: 500 }}>
-                  {panel.sub}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div>
-            <div style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#cbd5e1', marginBottom: '0.5rem' }}>
-              Live Prometheus Metrics Stream (from /metrics exporter)
-            </div>
-            <pre
-              style={{
-                margin: 0,
-                padding: '0.75rem',
-                borderRadius: '6px',
-                backgroundColor: '#020617',
-                color: '#38bdf8',
-                fontSize: '0.75rem',
-                maxHeight: '140px',
-                overflowY: 'auto',
-                fontFamily: 'monospace',
-                lineHeight: 1.5,
-              }}
-            >
-              {telemetry.prometheus_lines.join('\n')}
-            </pre>
-          </div>
-        </div>
-
-        {/* Embedded Iframe Viewer Section */}
-        <div
-          id="observability"
-          style={{
-            padding: '1rem',
-            borderRadius: '8px',
-            border: '1px solid var(--border-color)',
-            backgroundColor: 'var(--color-bg)',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-            <div>
-              <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                Embedded Observability Dashboard (iframe): {activeIframeView.toUpperCase()}
-              </span>
-            </div>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className={activeIframeView === 'grafana' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}
-                onClick={() => {
-                  setActiveIframeView('grafana');
-                  setShowIframe(true);
-                }}
-              >
-                Grafana Dashboard (iframe)
-              </button>
-              <button
-                type="button"
-                className={activeIframeView === 'prometheus' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}
-                onClick={() => {
-                  setActiveIframeView('prometheus');
-                  setShowIframe(true);
-                }}
-              >
-                Prometheus Targets (iframe)
-              </button>
-              <button
-                type="button"
-                className={activeIframeView === 'jaeger' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm'}
-                onClick={() => {
-                  setActiveIframeView('jaeger');
-                  setShowIframe(true);
-                }}
-              >
-                Jaeger Traces (iframe)
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => setShowIframe((prev) => !prev)}
-              >
-                {showIframe ? 'Hide Iframe' : 'Show Iframe'}
-              </button>
-            </div>
-          </div>
-
-          {showIframe && (
-            <iframe
-              title={`Embedded ${activeIframeView} dashboard`}
-              src={currentEmbedUrl}
-              style={{
-                width: '100%',
-                height: '420px',
-                border: '1px solid var(--border-color)',
-                borderRadius: '6px',
-                backgroundColor: '#0b0f19',
-              }}
-            />
-          )}
         </div>
       </Card>
     </div>

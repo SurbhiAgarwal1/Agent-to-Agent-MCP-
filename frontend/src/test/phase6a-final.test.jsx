@@ -154,3 +154,18 @@ describe('Phase 6A final frontend behavior', () => {
     expect(mockProcessNlRequest).not.toHaveBeenCalled();
   });
 });
+
+describe('Agent console no longer shows broken embedded dashboards', () => {
+  it('has no iframe, no zero-value telemetry panel and keeps the open-in-new-tab links', () => {
+    authState.user = { role: 'ADMIN', email: 'admin@example.com' };
+    const { container } = render(<MemoryRouter><AdminDashboardPage /></MemoryRouter>);
+    expect(container.querySelector('iframe')).toBeNull();
+    expect(screen.queryByText(/Live Telemetry Panel/i)).toBeNull();
+    expect(screen.queryByText(/Embedded Observability/i)).toBeNull();
+    expect(screen.queryByText(/\(iframe\)/i)).toBeNull();
+    expect(screen.getByRole('link', { name: /Open Grafana/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open Jaeger/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open Prometheus/i })).toBeInTheDocument();
+    expect(screen.getByText(/Live A2A Agent/i)).toBeInTheDocument();
+  });
+});
