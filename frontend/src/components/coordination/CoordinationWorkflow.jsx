@@ -142,7 +142,7 @@ export function CoordinationWorkflow({ result, loading, execution, isRunning }) 
       {/* Fulfillment Plan Summary */}
       {plan && (
         <Card
-          title="⚡ Coordinator Multi-Source Fulfillment Plan"
+          title="Coordinator Multi-Source Fulfillment Plan"
           subtitle={`Plan Status: ${plan.status} — ${plan.total_units} unit(s) reserved across sources`}
         >
           <div
@@ -230,7 +230,7 @@ export function CoordinationWorkflow({ result, loading, execution, isRunning }) 
 
       {/* State Machine Transition Timeline */}
       {history.length > 0 && (
-        <Card title="📜 Coordinator State Machine Transitions" subtitle="Deterministic lifecycle progression">
+        <Card title="Coordinator State Machine Transitions" subtitle="Deterministic lifecycle progression">
           <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
             {history.map((h, idx) => (
               <div

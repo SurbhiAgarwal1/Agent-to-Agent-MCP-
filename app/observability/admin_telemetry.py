@@ -11,13 +11,16 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 from fastapi.responses import HTMLResponse
 
+from app.auth.dependencies import require_role
 from app.database.session import SessionLocal
 from app.models.blood_request import BloodRequest
 from app.models.enums import RequestStatus, UrgencyLevel
 from app.models.hospital import Hospital
+from app.models.user import User, UserRole
+from app.observability.launcher import ensure_observability_started, get_observability_status
 
 router = APIRouter(prefix="/telemetry", tags=["Observability"])
 
@@ -206,6 +209,18 @@ def collect_telemetry_data() -> Dict[str, Any]:
 def get_telemetry_summary():
     """Return 100% real structured Prometheus metrics and agent verification state."""
     return collect_telemetry_data()
+
+
+@router.get("/observability-status")
+def observability_status(_: User = Depends(require_role([UserRole.ADMIN]))):
+    """Return reachability of Grafana, Prometheus, and Jaeger plus startup state."""
+    return get_observability_status()
+
+
+@router.post("/ensure-observability")
+def ensure_observability(_: User = Depends(require_role([UserRole.ADMIN]))):
+    """Trigger background startup of Docker Desktop and the observability stack if needed."""
+    return ensure_observability_started()
 
 
 @router.post("/verify-agents")

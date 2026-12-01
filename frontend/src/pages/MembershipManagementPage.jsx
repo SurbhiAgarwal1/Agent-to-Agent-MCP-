@@ -119,7 +119,7 @@ export default function MembershipManagementPage({ mode = 'memberships' }) {
 
   return (
     <div>
-      <PageHeader icon={usersMode ? '👥' : '🏥'} back={{ to: '/admin', label: 'Back to Admin Console' }}
+      <PageHeader icon={usersMode ? 'users' : 'hospital'} back={{ to: '/admin', label: 'Back to Admin Console' }}
         title={usersMode ? 'User Management' : 'Facility Memberships'}
         subtitle={usersMode ? 'Create accounts and see every user, their role and the hospital or blood bank they belong to.' : 'Give hospital staff access to a hospital, or blood bank staff to a blood bank, and revoke it. User IDs are on the User Management page.'} />
 

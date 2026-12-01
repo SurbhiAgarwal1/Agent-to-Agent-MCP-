@@ -23,7 +23,7 @@ export default function ProfilePage() {
 
   return (
     <div style={{ maxWidth: '780px', margin: '0 auto' }}>
-      <PageHeader icon="👤" title="Profile" subtitle="Your account details." />
+      <PageHeader icon="user" title="Profile" subtitle="Your account details." />
 
       <div style={{ display: 'grid', gap: '1.5rem' }}>
         <Card title="Account Details">

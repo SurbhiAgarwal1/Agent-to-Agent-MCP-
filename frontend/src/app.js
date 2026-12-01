@@ -366,7 +366,7 @@ async function coordinateRequest(requestId) {
     return;
   }
   const detailContainer = $("plan-detail-content");
-  detailContainer.innerHTML = `<p>🚀 Coordinating Request #${Number(requestId)} through autonomous multi-agent pipeline...</p>`;
+  detailContainer.innerHTML = `<p>Coordinating Request #${Number(requestId)} through autonomous multi-agent pipeline...</p>`;
   setPipelinePill("Pipeline Executing...", "status-pill active");
 
   const running = [

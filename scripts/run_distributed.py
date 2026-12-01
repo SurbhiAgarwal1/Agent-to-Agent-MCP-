@@ -149,6 +149,16 @@ def main() -> None:
 
     tracing = False
     if not args.no_observability:
+        if port_is_free(OTLP_PORT) and (ROOT / "docker-compose.observability.yml").is_file():
+            try:
+                docker_ok = subprocess.run(["docker", "info", "--format", "{{.ServerVersion}}"],
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
+                if docker_ok.returncode == 0:
+                    print("Starting observability stack (Grafana, Prometheus, Jaeger, Loki)...")
+                    subprocess.run(["docker", "compose", "-f", "docker-compose.observability.yml", "up", "-d"],
+                                   cwd=ROOT, check=False)
+            except Exception:
+                pass
         tracing = not port_is_free(OTLP_PORT)
         env["OTEL_EXPORTER_OTLP_ENDPOINT"] = f"http://127.0.0.1:{OTLP_PORT}"
         env["OTEL_EXPORTER_OTLP_PROTOCOL"] = "http/protobuf"

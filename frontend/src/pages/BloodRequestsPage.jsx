@@ -64,7 +64,7 @@ export default function BloodRequestsPage() {
 
   return (
     <div>
-      <PageHeader icon="🩸" title="Emergency Blood Requests" subtitle="Manage and track active blood requests across clinical facilities">
+      <PageHeader icon="droplet" title="Emergency Blood Requests" subtitle="Manage and track active blood requests across clinical facilities">
         <Button variant="outline" onClick={fetchRequests} disabled={loading}>Refresh</Button>
         <Link to="/blood-requests/new" className="btn btn-primary">+ New Request</Link>
       </PageHeader>

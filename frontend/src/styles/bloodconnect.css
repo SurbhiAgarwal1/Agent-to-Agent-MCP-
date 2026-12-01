@@ -20,11 +20,13 @@ body { background: var(--bc-page); }
 .bc-brand b { color: var(--bc-red); }
 .bc-role { font-size: .8rem; font-weight: 600; color: var(--bc-ink); padding: .1rem .4rem 1.1rem; }
 .bc-group { font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; color: #9ca3af; font-weight: 700; padding: .9rem .6rem .3rem; }
-.bc-nav { display: flex; align-items: center; gap: .65rem; padding: .62rem .8rem; border-radius: 10px; font-size: .88rem; font-weight: 600;
+.bc-brand-badge { width: 28px; height: 28px; border-radius: 9px; background: var(--bc-red-soft); display: inline-flex; align-items: center; justify-content: center; }
+.bc-nav { display: flex; align-items: center; gap: .65rem; padding: .5rem .65rem; border-radius: 11px; font-size: .88rem; font-weight: 600;
   color: #4b5160; text-decoration: none; position: relative; }
 .bc-nav:hover { background: #f6f1f2; }
 .bc-nav.active { background: linear-gradient(180deg, var(--bc-red), var(--bc-red-dark)); color: #fff; box-shadow: 0 4px 10px rgba(166, 27, 43, .25); }
-.bc-nav .ico { width: 1.1rem; text-align: center; }
+.bc-nav .ico { width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.bc-nav.active .ico { background: rgba(255, 255, 255, .2) !important; color: #fff; }
 .bc-badge { margin-left: auto; background: #e11d48; color: #fff; border-radius: 999px; font-size: .7rem; font-weight: 700; min-width: 1.25rem; height: 1.25rem;
   display: inline-flex; align-items: center; justify-content: center; padding: 0 .35rem; }
 .bc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }

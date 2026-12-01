@@ -9,6 +9,7 @@ import BankCandidatesPanel from '../components/coordination/BankCandidatesPanel'
 import DonorCandidatesPanel from '../components/coordination/DonorCandidatesPanel';
 import { useVoiceCall } from '../components/coordination/VoiceCall';
 import { PageHeader, StatTile, StatusPill, UrgencyPill } from '../components/bc';
+import AppIcon from '../components/common/AppIcon.jsx';
 
 export default function BloodRequestDetailsPage() {
   const { id } = useParams();
@@ -70,10 +71,10 @@ export default function BloodRequestDetailsPage() {
       {message && <div className="alert alert-success" role="status">{message}</div>}
 
       <div className="bc-stats">
-        <StatTile icon="🏥" value={hospital?.name || `Hospital #${request.hospital_id}`} label={hospital?.address || ''} tone="lav" />
-        <StatTile icon="🩸" value={request.blood_group} label="Blood group" tone="rose" />
-        <StatTile icon="📦" value={request.units_required} label="Units required" tone="peach" />
-        <StatTile icon="⏱" value={(request.urgency || '').charAt(0) + (request.urgency || '').slice(1).toLowerCase()} label="Urgency" tone="mint" />
+        <StatTile icon={<AppIcon name="hospital" size={20} />} value={hospital?.name || `Hospital #${request.hospital_id}`} label={hospital?.address || ''} tone="lav" />
+        <StatTile icon={<AppIcon name="droplet" size={20} />} value={request.blood_group} label="Blood group" tone="rose" />
+        <StatTile icon={<AppIcon name="box" size={20} />} value={request.units_required} label="Units required" tone="peach" />
+        <StatTile icon={<AppIcon name="clock" size={20} />} value={(request.urgency || '').charAt(0) + (request.urgency || '').slice(1).toLowerCase()} label="Urgency" tone="mint" />
       </div>
 
       <div style={{ display: 'grid', gap: '1rem' }}>

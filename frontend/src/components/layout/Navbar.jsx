@@ -1,6 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
+import AppIcon from "../common/AppIcon.jsx";
 
 const BELL_TARGET = { HOSPITAL_STAFF: "/notifications", ADMIN: "/notifications", USER: "/donor/notifications", BLOOD_BANK_STAFF: "/bank/requests" };
 
@@ -33,7 +34,7 @@ export function Navbar({ onToggleSidebar, isSidebarOpen = false, bell = 0 }) {
     <header className="bc-top">
       {onToggleSidebar && (
         <button type="button" className="bc-menu" onClick={onToggleSidebar} aria-label={isSidebarOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={isSidebarOpen} aria-controls="app-sidebar">☰</button>
+          aria-expanded={isSidebarOpen} aria-controls="app-sidebar"><AppIcon name="menu" size={18} tone="current" /></button>
       )}
       <div className="bc-titlebox">
         <span className="bc-eyebrow">{isHome && name ? `${greeting()}, ${name}` : "BloodConnect"}</span>
@@ -41,7 +42,7 @@ export function Navbar({ onToggleSidebar, isSidebarOpen = false, bell = 0 }) {
       </div>
       <span className="spacer" />
       <Link to={BELL_TARGET[user?.role] || "/dashboard"} className="bc-bell" aria-label="Notifications">
-        🔔{bell > 0 && <span className="dot">{bell}</span>}
+        <AppIcon name="bell" size={18} />{bell > 0 && <span className="dot">{bell}</span>}
       </Link>
       {user && (
         <div className="bc-user">
@@ -49,7 +50,7 @@ export function Navbar({ onToggleSidebar, isSidebarOpen = false, bell = 0 }) {
           <span><span className="bc-user-name">{user.name || user.email}</span><small>{user.role === "USER" ? "donor" : user.role?.replaceAll("_", " ").toLowerCase()}</small></span>
         </div>
       )}
-      <button type="button" className="bc-logout" onClick={logout}>Log out <span aria-hidden="true">⇥</span></button>
+      <button type="button" className="bc-logout" onClick={logout}>Log out <AppIcon name="logout" size={15} tone="current" /></button>
     </header>
   );
 }

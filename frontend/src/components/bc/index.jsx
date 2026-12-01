@@ -1,18 +1,20 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import AppIcon from '../common/AppIcon.jsx';
 
 const ICONS = [
-  [/audit|log/i, '🧾'], [/agent|console|administration/i, '🛰️'], [/membership|facilit|hospitals? &/i, '🏥'], [/user/i, '👥'], [/inventory/i, '🩸'], [/donation|history/i, '📜'],
-  [/notification|alert|dispatch|request.*for you/i, '🔔'], [/profile/i, '👤'], [/raise|new/i, '➕'], [/request/i, '🩸'], [/donor|welcome/i, '❤️'], [/bank/i, '🏦'], [/admin/i, '🛡️'], [/dashboard/i, '📊'],
+  [/audit|log/i, 'logs'], [/agent|console|administration/i, 'agents'], [/membership|facilit|hospitals? &/i, 'hospital'], [/user/i, 'users'], [/inventory/i, 'inventory'], [/donation|history/i, 'history'],
+  [/notification|alert|dispatch|request.*for you/i, 'bell'], [/profile/i, 'user'], [/raise|new/i, 'plus'], [/request/i, 'droplet'], [/donor|welcome/i, 'heart'], [/bank/i, 'bank'], [/admin/i, 'shield'], [/dashboard/i, 'dashboard'],
 ];
-const iconFor = (title) => (ICONS.find(([re]) => re.test(String(title))) || [0, '🩸'])[1];
+const iconFor = (title) => (ICONS.find(([re]) => re.test(String(title))) || [0, 'droplet'])[1];
 
 /** Banner at the top of every page: icon, title, subtitle, optional back link and action buttons (children). */
 export function PageHeader({ title, subtitle, icon, back, children }) {
+  const renderedIcon = icon ? (typeof icon === 'string' ? <AppIcon name={icon} size={24} /> : icon) : <AppIcon name={iconFor(title)} size={24} />;
   return (
     <div className="bc-hero">
       <div className="bc-hero-main">
-        <span className="bc-hero-icon" aria-hidden="true">{icon || iconFor(title)}</span>
+        <span className="bc-hero-icon" aria-hidden="true">{renderedIcon}</span>
         <div className="bc-hero-text">
           {back && <Link to={back.to} className="bc-hero-back">&larr; {back.label}</Link>}
           <h1 className="bc-hero-title">{title}</h1>

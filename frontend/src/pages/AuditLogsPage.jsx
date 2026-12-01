@@ -51,7 +51,7 @@ export default function AuditLogsPage() {
 
   return (
     <div>
-      <PageHeader icon="🧾" title="Security & Operations Audit Trail" subtitle="Immutable logging of clinical requests, coordination events, and authorization grants" back={{ to: '/admin', label: 'Back to Admin Console' }}>
+      <PageHeader icon="logs" title="Security & Operations Audit Trail" subtitle="Immutable logging of clinical requests, coordination events, and authorization grants" back={{ to: '/admin', label: 'Back to Admin Console' }}>
         <Button variant="outline" onClick={fetchLogs} disabled={loading}>Refresh Logs</Button>
       </PageHeader>
 

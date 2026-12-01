@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { processNlRequest } from '../../api/bloodRequests';
 import Card from '../common/Card';
+import AppIcon from '../common/AppIcon.jsx';
 
 export default function ChatBloodRequest() {
   const navigate = useNavigate();
@@ -119,7 +120,7 @@ export default function ChatBloodRequest() {
                 padding: '2rem 1rem',
               }}
             >
-              <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>🩸</div>
+              <div style={{ display: 'inline-flex', marginBottom: '0.75rem' }}><AppIcon name="droplet" size={32} /></div>
               <h2 style={{ fontSize: '1.1rem', margin: 0 }}>
                 How can we help?
               </h2>

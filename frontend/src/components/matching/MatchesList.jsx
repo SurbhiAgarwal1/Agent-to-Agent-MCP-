@@ -3,6 +3,7 @@ import StatusBadge from '../common/StatusBadge';
 import Button from '../common/Button';
 import Modal from '../common/Modal';
 import EmptyState from '../common/EmptyState';
+import AppIcon from '../common/AppIcon.jsx';
 
 export default function MatchesList({
   matches = [],
@@ -121,7 +122,7 @@ export default function MatchesList({
                           onClick={() => onCallVoice(m)}
                           title="Call this source"
                         >
-                          <span>📞</span> Call
+                          <AppIcon name="phone" size={14} tone="current" /> Call
                         </button>
                       )}
                       {canComplete && onComplete && (

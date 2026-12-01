@@ -4,6 +4,7 @@ import LoadingSpinner from '../components/common/LoadingSpinner';
 import usePolling from '../hooks/usePolling';
 import { getBankInventory, saveBankInventory, listBankNotifications, respondBankNotification } from '../api/portal';
 import { PageHeader, StatTile, Panel, Columns, Donut, UrgencyPill, fmtWhen } from '../components/bc';
+import AppIcon from '../components/common/AppIcon.jsx';
 
 const GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const COMPONENTS = [['packed_red_blood_cells', 'Packed red cells'], ['whole_blood', 'Whole blood']];
@@ -42,10 +43,10 @@ export default function BloodBankDashboardPage() {
       <PageHeader title="Blood Bank Dashboard" subtitle={b.bank ? `${b.bank.name}: manage inventory, requests and donations.` : 'Manage inventory, requests and donations.'} />
       {b.inv.error && <div className="alert alert-error" role="alert">{b.inv.error}</div>}
       <div className="bc-stats">
-        <StatTile icon="🧊" value={b.total} label="Total Units" tone="lav" />
-        <StatTile icon="🔒" value={b.reserved} label="Units Reserved" tone="peach" />
-        <StatTile icon="📥" value={b.open.length} label="Incoming Requests" tone="lav" />
-        <StatTile icon="⏰" value={b.expiring} label="Expiring Soon" tone="rose" />
+        <StatTile icon={<AppIcon name="inventory" size={20} />} value={b.total} label="Total Units" tone="lav" />
+        <StatTile icon={<AppIcon name="lock" size={20} />} value={b.reserved} label="Units Reserved" tone="peach" />
+        <StatTile icon={<AppIcon name="inbox" size={20} />} value={b.open.length} label="Incoming Requests" tone="lav" />
+        <StatTile icon={<AppIcon name="clock" size={20} />} value={b.expiring} label="Expiring Soon" tone="rose" />
       </div>
       <div className="bc-grid two">
         <Panel title="Blood Inventory (Units)"><Columns rows={perGroup} /></Panel>
@@ -149,7 +150,7 @@ function RequestRow({ n, onDone, onError, onInfo }) {
   };
   return (
     <div data-testid="bank-request" className="bc-row" style={{ alignItems: 'flex-start' }}>
-      <div className="ico" aria-hidden="true">🩸</div>
+      <div className="ico" aria-hidden="true"><AppIcon name="droplet" size={18} /></div>
       <div className="grow">
         <b>{n.hospital_name || `Request #${n.blood_request_id}`} <span className="bc-pill bc-p-red">{n.blood_group}</span> <UrgencyPill urgency={n.urgency} /></b>
         <span>{n.hospital_address || ''} · needs <strong>{n.required_units}</strong> unit(s) · you have <strong>{stock}</strong> of {n.inventory_blood_group || n.blood_group}</span>
@@ -211,8 +212,8 @@ export function BankDonationsPage() {
     <div>
       <BankHeader bank={b.bank} title="Donations & Deliveries" subtitle="Blood your bank has committed to hospitals." />
       <div className="bc-stats">
-        <StatTile icon="🤝" value={supplied.length} label="Requests served" tone="mint" />
-        <StatTile icon="🩸" value={units} label="Units supplied" tone="rose" />
+        <StatTile icon={<AppIcon name="check" size={20} />} value={supplied.length} label="Requests served" tone="mint" />
+        <StatTile icon={<AppIcon name="droplet" size={20} />} value={units} label="Units supplied" tone="rose" />
       </div>
       <Panel title="Supplied to hospitals">
         {supplied.length === 0 ? <p>Nothing supplied yet.</p> : (

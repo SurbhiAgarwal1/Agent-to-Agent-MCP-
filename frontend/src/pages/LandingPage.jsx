@@ -1,16 +1,17 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
+import AppIcon, { iconTheme } from '../components/common/AppIcon.jsx';
 
 const AGENTS = [
-  ['🧭', 'Coordinator', 'The conductor. Runs every request from start to finish and decides what happens next.'],
-  ['✅', 'Requirement', 'Checks the request is complete and safe before anything is sent out.'],
-  ['🩸', 'Matching', 'Finds blood banks and donors whose blood group can be given to the patient.'],
-  ['📍', 'Location', 'Measures distance and travel time so the nearest source comes first.'],
-  ['🔔', 'Notification', 'Alerts hospitals, blood banks and donors the moment a plan is ready.'],
-  ['💬', 'Communication', 'Tracks replies and waiting time, and tries the next source if nobody answers.'],
-  ['📞', 'Calling', 'Phones a source with a spoken message. Press 1 to accept, 2 to decline.'],
-  ['🚨', 'Emergency priority', 'Reads the urgency and moves critical cases to the front of the queue.'],
+  ['compass', 'Coordinator', 'The conductor. Runs every request from start to finish and decides what happens next.'],
+  ['check', 'Requirement', 'Checks the request is complete and safe before anything is sent out.'],
+  ['droplet', 'Matching', 'Finds blood banks and donors whose blood group can be given to the patient.'],
+  ['pin', 'Location', 'Measures distance and travel time so the nearest source comes first.'],
+  ['bell', 'Notification', 'Alerts hospitals, blood banks and donors the moment a plan is ready.'],
+  ['chat', 'Communication', 'Tracks replies and waiting time, and tries the next source if nobody answers.'],
+  ['phone', 'Calling', 'Phones a source with a spoken message. Press 1 to accept, 2 to decline.'],
+  ['alert', 'Emergency priority', 'Reads the urgency and moves critical cases to the front of the queue.'],
 ];
 
 const STEPS = [
@@ -21,10 +22,10 @@ const STEPS = [
 ];
 
 const ROLES = [
-  ['🏥', 'Hospital staff', 'Raise a request, watch responses arrive live and confirm delivery.'],
-  ['🏦', 'Blood banks', 'See incoming requests, accept or decline, and keep inventory up to date.'],
-  ['❤️', 'Donors', 'Get alerted when your blood group is needed nearby and answer in one tap.'],
-  ['🛡️', 'Administrators', 'Watch every agent, trace every request and manage who can do what.'],
+  ['hospital', 'Hospital staff', 'Raise a request, watch responses arrive live and confirm delivery.'],
+  ['bank', 'Blood banks', 'See incoming requests, accept or decline, and keep inventory up to date.'],
+  ['heart', 'Donors', 'Get alerted when your blood group is needed nearby and answer in one tap.'],
+  ['shield', 'Administrators', 'Watch every agent, trace every request and manage who can do what.'],
 ];
 
 function useTilt() {
@@ -53,7 +54,7 @@ function HeroScene() {
     el.style.setProperty('--my', String(((e.clientY - r.top) / r.height - 0.5) * 2));
   };
   const onLeave = () => { const el = ref.current; if (el) { el.style.setProperty('--mx', '0'); el.style.setProperty('--my', '0'); } };
-  const chips = [['🩸', 'Matching', 0], ['📍', 'Location', 72], ['🔔', 'Notify', 144], ['📞', 'Calling', 216], ['🧭', 'Coordinator', 288]];
+  const chips = [['droplet', 'Matching', 0], ['pin', 'Location', 72], ['bell', 'Notify', 144], ['phone', 'Calling', 216], ['compass', 'Coordinator', 288]];
   return (
     <div className="lp-scene" ref={ref} onMouseMove={onMove} onMouseLeave={onLeave} aria-hidden="true">
       <div className="lp-glow" />
@@ -73,11 +74,11 @@ function HeroScene() {
         </div>
         <div className="lp-ring">
           {chips.map(([icon, label, a]) => (
-            <div className="lp-chip" style={{ '--a': `${a}deg` }} key={label}><span>{icon} {label}</span></div>
+            <div className="lp-chip" style={{ '--a': `${a}deg` }} key={label}><span><AppIcon name={icon} size={15} /> {label}</span></div>
           ))}
         </div>
         <div className="lp-float lp-card-a"><small>New request</small><b>O+ · 4 units</b><em className="crit">CRITICAL</em></div>
-        <div className="lp-float lp-card-b"><small>Blood bank replied</small><b>✓ Accepted</b><em>2.4 km · 8 min</em></div>
+        <div className="lp-float lp-card-b"><small>Blood bank replied</small><b>Accepted</b><em>2.4 km · 8 min</em></div>
         <div className="lp-float lp-card-c"><small>Donor alerted</small><b>3 nearby</b><em>1 accepted</em></div>
       </div>
     </div>
@@ -89,7 +90,7 @@ export default function LandingPage() {
   return (
     <div className="lp">
       <header className="lp-nav">
-        <Link to="/" className="lp-brand"><span className="lp-logo">🩸</span><span><b>BloodConnect</b><small>Blood Donation Coordination Platform</small></span></Link>
+        <Link to="/" className="lp-brand"><span className="lp-logo"><AppIcon name="droplet" size={20} tone="current" /></span><span><b>BloodConnect</b><small>Blood Donation Coordination Platform</small></span></Link>
         <nav className="lp-links" aria-label="Sections">
           <a href="#how">How it works</a><a href="#agents">Agents</a><a href="#roles">Who it is for</a>
         </nav>
@@ -131,14 +132,14 @@ export default function LandingPage() {
         <h2>Meet the agents</h2>
         <p className="lp-lead">Each agent does one job and runs on its own, so a problem in one never stops the rest.</p>
         <div className="lp-agents">
-          {AGENTS.map(([i, t, d]) => (<TiltCard className="lp-agent" key={t}><span className="lp-ico">{i}</span><h3>{t}</h3><p>{d}</p></TiltCard>))}
+          {AGENTS.map(([i, t, d]) => (<TiltCard className="lp-agent" key={t}><span className="lp-ico" style={{ background: iconTheme(i).bg }}><AppIcon name={i} size={22} /></span><h3>{t}</h3><p>{d}</p></TiltCard>))}
         </div>
       </section>
 
       <section className="lp-section" id="roles">
         <h2>Built for everyone in the chain</h2>
         <div className="lp-roles">
-          {ROLES.map(([i, t, d]) => (<TiltCard className="lp-role" key={t}><span className="lp-ico">{i}</span><h3>{t}</h3><p>{d}</p></TiltCard>))}
+          {ROLES.map(([i, t, d]) => (<TiltCard className="lp-role" key={t}><span className="lp-ico" style={{ background: iconTheme(i).bg }}><AppIcon name={i} size={22} /></span><h3>{t}</h3><p>{d}</p></TiltCard>))}
         </div>
       </section>
 

@@ -6,6 +6,7 @@ import { listHospitals } from '../api/hospitals';
 import { getRequestOrder } from '../api/portal';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { PageHeader, StatTile, Panel, StatusPill, UrgencyPill, Bars, fmtEta, fmtWhen } from '../components/bc';
+import AppIcon from '../components/common/AppIcon.jsx';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -65,10 +66,10 @@ export default function DashboardPage() {
       </PageHeader>
 
       <div className="bc-stats">
-        <StatTile icon="📝" value={loading ? '…' : total} label="Total Requests" tone="lav" />
-        <StatTile icon="⏳" value={loading ? '…' : inProgress} label="In Progress" tone="peach" />
-        <StatTile icon="✅" value={loading ? '…' : fulfilled} label="Fulfilled" tone="mint" />
-        <StatTile icon="❤" value={loading ? '…' : urgent} label="Urgent" tone="rose" />
+        <StatTile icon={<AppIcon name="clipboard" size={20} />} value={loading ? '…' : total} label="Total Requests" tone="lav" />
+        <StatTile icon={<AppIcon name="clock" size={20} />} value={loading ? '…' : inProgress} label="In Progress" tone="peach" />
+        <StatTile icon={<AppIcon name="check" size={20} />} value={loading ? '…' : fulfilled} label="Fulfilled" tone="mint" />
+        <StatTile icon={<AppIcon name="heart" size={20} />} value={loading ? '…' : urgent} label="Urgent" tone="rose" />
       </div>
 
       <div className="bc-grid two">
@@ -100,7 +101,7 @@ export default function DashboardPage() {
         </Panel>
         <div style={{ display: 'grid', gap: '1rem', alignContent: 'start' }}>
           <Panel className="bc-cta">
-            <div className="drop" aria-hidden="true">🩸</div>
+            <div className="drop" aria-hidden="true" style={{ display: 'inline-flex' }}><AppIcon name="droplet" size={28} /></div>
             <div><strong style={{ fontSize: '1.15rem' }}>Need Blood?</strong><p style={{ margin: '.3rem 0 0' }}>Create a new blood request for your patients.</p></div>
             <Link to="/blood-requests/new" className="bc-btn">+ Raise Blood Request</Link>
           </Panel>

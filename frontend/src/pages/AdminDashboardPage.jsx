@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getRequestSummary } from '../api/admin';
+import { apiClient, getStoredToken } from '../api/client';
 import Card from '../components/common/Card';
 import { PageHeader } from '../components/bc';
 
@@ -117,6 +118,7 @@ export default function AdminDashboardPage() {
   const [verifying, setVerifying] = useState(false);
   const [verifyBanner, setVerifyBanner] = useState('');
   const [summary, setSummary] = useState(null);
+  const [obsStatus, setObsStatus] = useState(null);
   useEffect(() => {
     let live = true;
     const load = () => getRequestSummary().then((d) => live && setSummary(d)).catch(() => {});
@@ -124,6 +126,34 @@ export default function AdminDashboardPage() {
     const t = setInterval(load, 8000);
     return () => { live = false; clearInterval(t); };
   }, []);
+
+  const ensureObservability = async () => {
+    if (!getStoredToken()) return;
+    try {
+      const res = await apiClient.post('/api/v1/telemetry/ensure-observability');
+      if (res) setObsStatus(res);
+    } catch (_err) {
+      // Ignore in offline / unit test mode
+    }
+  };
+
+  useEffect(() => {
+    ensureObservability();
+  }, []);
+
+  useEffect(() => {
+    if (!getStoredToken() || obsStatus?.status !== 'starting') return;
+    let active = true;
+    const timer = setInterval(async () => {
+      try {
+        const res = await apiClient.get('/api/v1/telemetry/observability-status');
+        if (active && res) setObsStatus(res);
+      } catch (_err) {
+        // Ignore transient errors while starting
+      }
+    }, 4000);
+    return () => { active = false; clearInterval(timer); };
+  }, [obsStatus?.status]);
 
   const applyTelemetryPayload = (data) => {
     if (data && data.totals) {
@@ -169,15 +199,15 @@ export default function AdminDashboardPage() {
           const data = await res.json();
           applyTelemetryPayload(data);
             setVerifyBanner(
-            '✅ All 5 A2A Agents (Coordinator, Requirement, Matching, Location P2P, Notification) + MCP Server verified! Agent status updated.'
+            'All 5 A2A Agents (Coordinator, Requirement, Matching, Location P2P, Notification) + MCP Server verified. Agent status updated.'
           );
           setVerifying(false);
           return;
         }
       }
-      setVerifyBanner('✅ Agent verification completed.');
+      setVerifyBanner('Agent verification completed.');
     } catch (_err) {
-      setVerifyBanner('✅ Agent verification completed (local mode).');
+      setVerifyBanner('Agent verification completed (local mode).');
     }
     setVerifying(false);
   };
@@ -199,7 +229,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div>
-      <PageHeader icon="🛰️" title="System Administration Console" subtitle="Platform governance, facility memberships, security auditing, and telemetry links" />
+      <PageHeader icon="agents" title="System Administration Console" subtitle="Platform governance, facility memberships, security auditing, and telemetry links" />
 
       <Card title="Blood requests by hospital" subtitle="Every request staff have made, the units asked for, and the units secured so far.">
         {!summary ? (
@@ -299,9 +329,41 @@ export default function AdminDashboardPage() {
       </div>
 
       <Card title="Agent Network & Observability">
-        <p className="text-secondary" style={{ fontSize: '0.875rem', marginBottom: '1.25rem', lineHeight: 1.6 }}>
+        <p className="text-secondary" style={{ fontSize: '0.875rem', marginBottom: '1rem', lineHeight: 1.6 }}>
           Technical operations for the Coordinator Agent, A2A communication, MCP tools, LLM reasoning, metrics, and distributed tracing.
         </p>
+
+        {obsStatus && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+              padding: '0.65rem 0.9rem',
+              marginBottom: '1rem',
+              borderRadius: '6px',
+              border: '1px solid var(--border-color)',
+              backgroundColor: 'var(--color-bg)',
+              fontSize: '0.825rem',
+            }}
+          >
+            <span>
+              <strong>Monitoring Stack:</strong>{' '}
+              {obsStatus.status === 'running'
+                ? 'Running (Grafana, Prometheus, Jaeger)'
+                : obsStatus.status === 'starting'
+                  ? 'Starting Docker Desktop & Grafana in the background...'
+                  : obsStatus.error || 'Stopped'}
+            </span>
+            {obsStatus.status !== 'running' && obsStatus.status !== 'starting' && (
+              <button type="button" className="btn btn-outline btn-sm" onClick={ensureObservability}>
+                Start Grafana &amp; Monitoring
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Links to the observability tools */}
         <div

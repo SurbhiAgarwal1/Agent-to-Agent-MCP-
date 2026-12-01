@@ -1,13 +1,20 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import usePolling from '../hooks/usePolling';
 import { getRequestSummary } from '../api/admin';
+import { apiClient, getStoredToken } from '../api/client';
 import { PageHeader, StatTile, Panel, Donut, Line, StatusPill, fmtWhen } from '../components/bc';
+import AppIcon from '../components/common/AppIcon.jsx';
 
 const OPEN = ['PENDING', 'PROCESSING', 'PARTIALLY_FULFILLED'];
 
 export default function AdminHomePage() {
   const { data, error } = usePolling(getRequestSummary, 10000);
+  useEffect(() => {
+    if (getStoredToken()) {
+      apiClient.post('/api/v1/telemetry/ensure-observability').catch(() => {});
+    }
+  }, []);
   if (!data) return <div><PageHeader title="Admin Dashboard" subtitle="Overview of the blood network, requests and system activity." />{error ? <div className="alert alert-error" role="alert">{error}</div> : <p>Loading…</p>}</div>;
   const recent = data.recent || [];
   const urgent = recent.filter((r) => ['CRITICAL', 'HIGH'].includes(r.urgency) && OPEN.includes(r.status)).length;
@@ -24,10 +31,10 @@ export default function AdminHomePage() {
         <Link to="/admin/agents" className="bc-btn ghost">Agent Console</Link>
       </PageHeader>
       <div className="bc-stats">
-        <StatTile icon="📝" value={data.totals.requests} label="Total Requests" tone="lav" />
-        <StatTile icon="⏳" value={pending} label="Pending" tone="peach" />
-        <StatTile icon="✅" value={fulfilled} label="Fulfilled" tone="mint" />
-        <StatTile icon="❤" value={urgent} label="Urgent" tone="rose" />
+        <StatTile icon={<AppIcon name="clipboard" size={20} />} value={data.totals.requests} label="Total Requests" tone="lav" />
+        <StatTile icon={<AppIcon name="clock" size={20} />} value={pending} label="Pending" tone="peach" />
+        <StatTile icon={<AppIcon name="check" size={20} />} value={fulfilled} label="Fulfilled" tone="mint" />
+        <StatTile icon={<AppIcon name="heart" size={20} />} value={urgent} label="Urgent" tone="rose" />
       </div>
       <div className="bc-grid two">
         <Panel title="Blood Requests (Last 7 Days)"><Line points={points} /></Panel>

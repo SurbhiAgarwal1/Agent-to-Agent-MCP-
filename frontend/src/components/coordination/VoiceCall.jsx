@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { dispatchVoiceCall, sendVoiceWebhook } from '../../api/calling';
+import AppIcon from '../common/AppIcon.jsx';
 
 const IDLE = { isOpen: false, target: null, status: 'IDLE', callId: null, script: '', digit: null };
 const OPTIONS = 'Press 1 to accept this request. Press 2 to decline.';
@@ -117,13 +118,13 @@ export function useVoiceCall({ request, hospitalName }) {
     NO_RESPONSE: 'No key pressed: no response',
     FAILED: 'Call attempt unsuccessful',
   }[call.status];
-  const icon = { CONFIRMED: '✓', DECLINED: '✕', NO_RESPONSE: '⌛' }[call.status] || '📞';
+  const iconName = { CONFIRMED: 'check', DECLINED: 'close', NO_RESPONSE: 'clock' }[call.status] || 'phone';
   const bg = { CONFIRMED: '#dcfce7', DECLINED: '#fee2e2', NO_RESPONSE: '#fef3c7' }[call.status] || '#eff6ff';
 
   const modal = call.isOpen ? (
     <div role="dialog" aria-label="Phone call" style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '1.5rem' }}>
       <div className="bc-panel" style={{ maxWidth: 480, width: '100%', textAlign: 'center', padding: '1.75rem' }}>
-        <div style={{ width: 64, height: 64, margin: '0 auto 1rem', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.8rem', background: bg }}>{icon}</div>
+        <div style={{ width: 64, height: 64, margin: '0 auto 1rem', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: bg }}><AppIcon name={iconName} size={28} /></div>
         <h3 style={{ margin: '0 0 .3rem' }}>{title}</h3>
         <p style={{ color: '#64748b', margin: '0 0 1rem' }}>Target: <strong>{call.target?.name}</strong>
           {call.target?.distance_km != null && ` (${Number(call.target.distance_km).toFixed(1)} km away)`}</p>
@@ -151,5 +152,5 @@ export function useVoiceCall({ request, hospitalName }) {
 }
 
 export function CallButton({ onCall, source }) {
-  return <button type="button" className="bc-btn ghost sm" onClick={() => onCall(source)}>📞 Call</button>;
+  return <button type="button" className="bc-btn ghost sm" onClick={() => onCall(source)} style={{ display: 'inline-flex', alignItems: 'center', gap: '.35rem' }}><AppIcon name="phone" size={14} /> Call</button>;
 }

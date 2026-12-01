@@ -1,6 +1,8 @@
 import React from "react";
+import AppIcon from "./AppIcon.jsx";
 
-export function EmptyState({ icon = "📋", title = "No records found", message, action }) {
+export function EmptyState({ icon, title = "No records found", message, action }) {
+  const renderedIcon = icon || <AppIcon name="clipboard" size={30} />;
   return (
     <div
       style={{
@@ -15,7 +17,7 @@ export function EmptyState({ icon = "📋", title = "No records found", message,
         border: "1px dashed var(--border-color)",
       }}
     >
-      <div style={{ fontSize: "2rem", marginBottom: "0.75rem" }}>{icon}</div>
+      <div style={{ display: "inline-flex", marginBottom: "0.75rem" }}>{renderedIcon}</div>
       <h4 style={{ fontSize: "1rem", fontWeight: 600, color: "var(--color-text-main)", marginBottom: "0.25rem" }}>
         {title}
       </h4>
