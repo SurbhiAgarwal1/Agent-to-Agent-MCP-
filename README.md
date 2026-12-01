@@ -13,10 +13,6 @@
   <a href="https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/blob/Surbhi-Agarwal/docker-compose.yml"><img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose" /></a>
   <a href="https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/blob/Surbhi-Agarwal/LICENSE"><img src="https://img.shields.io/badge/License-MIT-A61B2B" alt="MIT License" /></a>
 </p>
-
-> [!IMPORTANT]
-> **Active Codebase Branch:** All application source code, Docker configuration, React frontend, test suite, and documentation live on the [**`Surbhi-Agarwal`**](https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/tree/Surbhi-Agarwal) branch. Use `git clone -b Surbhi-Agarwal https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-.git` to run or deploy BloodConnect.
-
 ---
 
 ## Why BloodConnect
