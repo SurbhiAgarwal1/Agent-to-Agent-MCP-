@@ -19,7 +19,6 @@
 
 During medical emergencies, hospital teams lose critical minutes calling blood banks one by one and manually checking compatibility across fragmented inventories. **BloodConnect** automates multi-source blood matching, road-distance routing, unit reservation, and multi-channel dispatch over **Agent-to-Agent (A2A) JSON-RPC 2.0** and an official **Model Context Protocol (MCP)** Streamable HTTP server.
 
----
 
 ## Core Capabilities
 
