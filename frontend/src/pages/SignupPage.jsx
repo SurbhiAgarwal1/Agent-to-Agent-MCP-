@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import Button from '../components/common/Button';
+import { BrandLogo } from '../components/common/AppIcon.jsx';
 import AddressPicker from '../components/common/AddressPicker';
 import { homeForRole } from '../utils/roles';
 
@@ -120,7 +121,7 @@ export default function SignupPage() {
     <main className="auth-page">
       <section className="auth-shell" aria-labelledby="signup-title">
         <Link to="/" className="auth-brand" aria-label="BloodConnect home">
-          <span className="auth-brand-mark">+</span>
+          <span className="auth-brand-mark"><BrandLogo size={36} /></span>
           <span>BloodConnect</span>
         </Link>
 

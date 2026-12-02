@@ -382,10 +382,10 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   border-radius: 11px;
-  background: var(--color-primary);
-  color: white;
-  font-size: 1.35rem;
-  box-shadow: 0 8px 20px rgba(153, 27, 27, 0.18);
+  background: #fff;
+  border: 1px solid #f1d9dd;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(153, 27, 27, 0.14);
 }
 
 .auth-heading {

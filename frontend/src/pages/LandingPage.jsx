@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
-import AppIcon, { iconTheme } from '../components/common/AppIcon.jsx';
+import AppIcon, { BrandLogo, iconTheme } from '../components/common/AppIcon.jsx';
 
 const AGENTS = [
   ['compass', 'Coordinator', 'The conductor. Runs every request from start to finish and decides what happens next.'],
@@ -90,7 +90,7 @@ export default function LandingPage() {
   return (
     <div className="lp">
       <header className="lp-nav">
-        <Link to="/" className="lp-brand"><span className="lp-logo"><AppIcon name="droplet" size={20} tone="current" /></span><span><b>BloodConnect</b><small>Blood Donation Coordination Platform</small></span></Link>
+        <Link to="/" className="lp-brand"><span className="lp-logo"><BrandLogo size={38} /></span><span><b>BloodConnect</b><small>Blood Donation Coordination Platform</small></span></Link>
         <nav className="lp-links" aria-label="Sections">
           <a href="#how">How it works</a><a href="#agents">Agents</a><a href="#roles">Who it is for</a>
         </nav>

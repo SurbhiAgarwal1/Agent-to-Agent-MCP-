@@ -20,7 +20,7 @@ body { background: var(--bc-page); }
 .bc-brand b { color: var(--bc-red); }
 .bc-role { font-size: .8rem; font-weight: 600; color: var(--bc-ink); padding: .1rem .4rem 1.1rem; }
 .bc-group { font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; color: #9ca3af; font-weight: 700; padding: .9rem .6rem .3rem; }
-.bc-brand-badge { width: 28px; height: 28px; border-radius: 9px; background: var(--bc-red-soft); display: inline-flex; align-items: center; justify-content: center; }
+.bc-brand-badge { width: 28px; height: 28px; border-radius: 9px; background: #fff; border: 1px solid #f1d9dd; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .bc-nav { display: flex; align-items: center; gap: .65rem; padding: .5rem .65rem; border-radius: 11px; font-size: .88rem; font-weight: 600;
   color: #4b5160; text-decoration: none; position: relative; }
 .bc-nav:hover { background: #f6f1f2; }

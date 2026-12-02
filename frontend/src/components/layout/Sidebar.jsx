@@ -1,7 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
-import { AppIcon, iconTheme } from "../common/AppIcon.jsx";
+import { AppIcon, BrandLogo, iconTheme } from "../common/AppIcon.jsx";
 
 const GRAFANA = import.meta.env.VITE_GRAFANA_URL || "http://localhost:3001";
 const JAEGER = import.meta.env.VITE_JAEGER_URL || "http://localhost:16686";
@@ -64,7 +64,7 @@ export function Sidebar({ isOpen, onClose, badges = {} }) {
   return (
     <aside id="app-sidebar" className={`bc-side sidebar ${isOpen ? "open" : "collapsed"}`} aria-label="Primary navigation">
       <span className="bc-brand">
-        <span className="bc-brand-badge" aria-hidden="true"><AppIcon name="droplet" size={18} /></span>
+        <span className="bc-brand-badge" aria-hidden="true"><BrandLogo size={26} /></span>
         <span>Blood<b>Connect</b></span>
       </span>
       <div className="bc-role">{ROLE_LABEL[role] || "Member"}</div>

@@ -312,4 +312,46 @@ export function AppIcon({ name, size = 18, tone, className = "", style }) {
   }
 }
 
+export function BrandLogo({ size = 28, className = "" }) {
+  const uid = React.useId().replace(/:/g, "");
+  const leftId = `bcDropL-${uid}`;
+  const rightId = `bcDropR-${uid}`;
+  const clipId = `bcDropClip-${uid}`;
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 256 256"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+      style={{ display: "block", flexShrink: 0 }}
+    >
+      <defs>
+        <linearGradient id={leftId} x1="48" y1="24" x2="128" y2="232" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#A61B2B" />
+          <stop offset="100%" stopColor="#7F1220" />
+        </linearGradient>
+        <linearGradient id={rightId} x1="128" y1="24" x2="208" y2="232" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#E11D48" />
+          <stop offset="100%" stopColor="#A61B2B" />
+        </linearGradient>
+        <clipPath id={clipId}>
+          <path d="M128 24C128 24 56 104.5 56 156C56 195.8 88.2 228 128 228C167.8 228 200 195.8 200 156C200 104.5 128 24 128 24Z" />
+        </clipPath>
+      </defs>
+      <rect width="256" height="256" rx="56" fill="#FFFFFF" />
+      <g clipPath={`url(#${clipId})`}>
+        <rect x="48" y="20" width="80" height="212" fill={`url(#${leftId})`} />
+        <rect x="128" y="20" width="80" height="212" fill={`url(#${rightId})`} />
+      </g>
+      <path d="M40 156H80" stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round" />
+      <path d="M176 156H216" stroke="#FFFFFF" strokeWidth="10" strokeLinecap="round" />
+      <circle cx="94" cy="156" r="14" fill="#A61B2B" stroke="#FFFFFF" strokeWidth="8" />
+      <circle cx="162" cy="156" r="14" fill="#E11D48" stroke="#FFFFFF" strokeWidth="8" />
+      <path d="M108 156H118L126 132L134 176L142 156H148" stroke="#FFFFFF" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default AppIcon;

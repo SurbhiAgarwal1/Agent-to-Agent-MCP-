@@ -2,7 +2,7 @@
 .lp a { text-decoration: none; }
 .lp-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1.5rem; padding: .8rem 2rem; background: rgba(255,255,255,.88); backdrop-filter: blur(12px); border-bottom: 1px solid #f0e6e8; }
 .lp-brand { display: flex; align-items: center; gap: .65rem; color: var(--ink); }
-.lp-logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #e0475a, var(--dark)); box-shadow: 0 6px 14px rgba(127,18,32,.35); }
+.lp-logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #fff; border: 1px solid #f1d9dd; overflow: hidden; box-shadow: 0 6px 14px rgba(127,18,32,.18); }
 .lp-brand b { display: block; font-size: 1.1rem; line-height: 1.1; } .lp-brand small { display: block; font-size: .68rem; color: #6b7280; }
 .lp-links { display: flex; gap: 1.4rem; margin-left: auto; }
 .lp-links a { color: #4b5160; font-weight: 600; font-size: .9rem; position: relative; padding: .25rem 0; }

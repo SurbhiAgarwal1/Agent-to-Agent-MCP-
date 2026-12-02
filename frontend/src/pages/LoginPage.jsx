@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
 import Button from '../components/common/Button';
+import { BrandLogo } from '../components/common/AppIcon.jsx';
 import { homeForRole } from '../utils/roles';
 
 const LOGIN_ROLES = [
@@ -58,7 +59,7 @@ export default function LoginPage() {
     <main className="auth-page">
       <section className="auth-shell" aria-labelledby="login-title">
         <Link to="/" className="auth-brand" aria-label="BloodConnect home">
-          <span className="auth-brand-mark">+</span>
+          <span className="auth-brand-mark"><BrandLogo size={36} /></span>
           <span>BloodConnect</span>
         </Link>
 
