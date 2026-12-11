@@ -8,17 +8,19 @@
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white" alt="Python 3.11 | 3.12" /></a>
   <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white" alt="FastAPI" /></a>
   <a href="https://react.dev/"><img src="https://img.shields.io/badge/React_18-Vite_5-61DAFB?logo=react&logoColor=1B1F3B" alt="React 18 + Vite 5" /></a>
-  <a href="https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/tree/Surbhi-Agarwal/app/agents/a2a"><img src="https://img.shields.io/badge/A2A-JSON--RPC_2.0-7C3AED" alt="A2A Protocol" /></a>
-  <a href="https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/tree/Surbhi-Agarwal/app/mcp"><img src="https://img.shields.io/badge/MCP-Streamable_HTTP-EA580C" alt="MCP Server" /></a>
-  <a href="https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/blob/Surbhi-Agarwal/docker-compose.yml"><img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose" /></a>
-  <a href="https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/blob/Surbhi-Agarwal/LICENSE"><img src="https://img.shields.io/badge/License-MIT-A61B2B" alt="MIT License" /></a>
+  <a href="app/agents/a2a/"><img src="https://img.shields.io/badge/A2A-JSON--RPC_2.0-7C3AED" alt="A2A Protocol" /></a>
+  <a href="app/mcp/"><img src="https://img.shields.io/badge/MCP-Streamable_HTTP-EA580C" alt="MCP Server" /></a>
+  <a href="docker-compose.yml"><img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-A61B2B" alt="MIT License" /></a>
 </p>
+
 ---
 
 ## Why BloodConnect
 
 During medical emergencies, hospital teams lose critical minutes calling blood banks one by one and manually checking compatibility across fragmented inventories. **BloodConnect** automates multi-source blood matching, road-distance routing, unit reservation, and multi-channel dispatch over **Agent-to-Agent (A2A) JSON-RPC 2.0** and an official **Model Context Protocol (MCP)** Streamable HTTP server.
 
+---
 
 ## Core Capabilities
 
@@ -69,7 +71,7 @@ Prometheus (:9090) · Jaeger (:16686) · Grafana (:3001) · Loki (:3100)
 
 ## MCP Tool Surface
 
-The MCP protocol server (`app/mcp/protocol_server.py` on `Surbhi-Agarwal`) exposes typed tools over Streamable HTTP:
+The MCP protocol server (`app/mcp/protocol_server.py`) exposes typed tools over Streamable HTTP:
 
 | Category | Tools |
 | :--- | :--- |
@@ -81,7 +83,7 @@ The MCP protocol server (`app/mcp/protocol_server.py` on `Surbhi-Agarwal`) expos
 
 ---
 
-## Quick Start (from `Surbhi-Agarwal`)
+## Quick Start
 
 ```bash
 git clone -b Surbhi-Agarwal https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-.git
@@ -97,7 +99,7 @@ Set `JWT_SECRET_KEY`, `SERVICE_TO_SERVICE_TOKEN` (32+ characters each), `GRAFANA
 docker compose up --build
 ```
 
-For HTTPS via Caddy (`deploy/Caddyfile` with `SITE_DOMAIN` in `.env`):
+For HTTPS via Caddy ([`deploy/Caddyfile`](deploy/Caddyfile) with `SITE_DOMAIN` in `.env`):
 
 ```bash
 docker compose --profile https up --build -d
@@ -130,22 +132,22 @@ npm run dev
 
 ---
 
-## Testing & Repository Resources
+## Testing & Documentation
 
-Run automated backend and frontend tests from the `Surbhi-Agarwal` branch:
+Run automated backend and frontend tests:
 
 ```bash
 python -m pytest -v
 cd frontend && npm test
 ```
 
-| Resource | Location on `Surbhi-Agarwal` |
+| Resource | Document |
 | :--- | :--- |
-| **Docker & Multi-Service Guide** | [`docs/DOCKER.md`](https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/blob/Surbhi-Agarwal/docs/DOCKER.md) |
-| **Distributed Local Launcher** | [`docs/running-distributed.md`](https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/blob/Surbhi-Agarwal/docs/running-distributed.md) |
-| **Observability Setup** | [`docs/observability.md`](https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/blob/Surbhi-Agarwal/docs/observability.md) |
-| **Security & RBAC Notes** | [`docs/security.md`](https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/blob/Surbhi-Agarwal/docs/security.md) |
-| **Synthetic Data APIs & MCP Catalog** | [`docs/synthetic-data-apis.md`](https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/blob/Surbhi-Agarwal/docs/synthetic-data-apis.md) |
+| **Docker & Multi-Service Guide** | [`docs/DOCKER.md`](docs/DOCKER.md) |
+| **Distributed Local Launcher** | [`docs/running-distributed.md`](docs/running-distributed.md) |
+| **Observability Setup** | [`docs/observability.md`](docs/observability.md) |
+| **Security & RBAC Notes** | [`docs/security.md`](docs/security.md) |
+| **Synthetic Data APIs & MCP Catalog** | [`docs/synthetic-data-apis.md`](docs/synthetic-data-apis.md) |
 
 ---
 
@@ -158,7 +160,7 @@ cd frontend && npm test
 
 ## License & Clinical Disclaimer
 
-Licensed under the [**MIT License**](https://github.com/SurbhiAgarwal1/Agent-to-Agent-MCP-/blob/Surbhi-Agarwal/LICENSE) (Copyright © 2026 Surbhi Agarwal).
+Licensed under the [**MIT License**](LICENSE) (Copyright © 2026 Surbhi Agarwal).
 
 > [!CAUTION]
 > **Prototype Disclaimer:** BloodConnect uses **synthetic data only** for research and demonstration. It is not clinically validated and must not be used for real transfusion, triage, or blood-allocation decisions.

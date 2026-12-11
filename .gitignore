@@ -36,6 +36,8 @@ ENV/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 
 # Testing & Coverage
 .pytest_cache/
@@ -50,3 +52,6 @@ htmlcov/
 .DS_Store
 Thumbs.db
 node_modules/
+
+# service logs written by scripts/run_distributed.py
+logs/
