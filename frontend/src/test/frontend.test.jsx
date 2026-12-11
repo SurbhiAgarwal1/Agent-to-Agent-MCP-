@@ -456,6 +456,8 @@ describe('4. Dashboard & Blood Requests Workflows', () => {
 
     const input = screen.getByLabelText(/describe your blood requirement/i);
     expect(input).toBeInTheDocument();
+    expect(screen.queryByText('Request Guidelines')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /submit request/i })).not.toBeInTheDocument();
 
     fireEvent.change(input, {
       target: { value: 'We need 2 units of O+ blood urgently.' },
