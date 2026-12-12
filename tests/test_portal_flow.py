@@ -149,23 +149,18 @@ def test_chat_understands_bangalore_hospital_and_follow_up(client, db_session):
     assert data.get("blood_group") == "O+" and data.get("units_required") == 2 and "narayana" in (data.get("location") or "").lower()
 
 
-def test_unlisted_hospital_is_registered_and_staff_linked(client, db_session, monkeypatch):
-    from app.models.membership import HospitalMembership
+def test_nl_request_uses_staff_own_hospital_without_naming_it(client, db_session, monkeypatch):
     from app.agents import nl_interface
 
     monkeypatch.setattr(nl_interface.CoordinatorAgent, "coordinate", lambda self, rid, persist=True: {"success": True, "fulfillment_plan": {"total_units": 0, "plan": []}, "requirement": {"units_required": 2}})
-    staff = make_user(db_session, "any@staff.test", UserRole.HOSPITAL_STAFF)
-    r = client.post("/api/v1/nl-request", headers=auth_headers(staff), json={"text": "we need 2 units of O+ blood urgent\nGreenleaf Nursing Home"})
+    staff = _signup(client, email="nl@own.test", password="secret12", role="HOSPITAL_STAFF", organization_name="Own Childrens Hospital", address="1 Rd", latitude=12.97, longitude=77.59)
+    own = db_session.query(Hospital).filter(Hospital.name == "Own Childrens Hospital").one()
+    r = client.post("/api/v1/nl-request", headers=staff, json={"text": "we need 2 units of O+ blood urgent"})
     assert r.status_code == 200, r.text
-    hid = r.json()["extracted_fields"]["hospital_id"]
-    assert r.json()["extracted_fields"]["hospital_registered"] is True
-    assert db_session.query(HospitalMembership).filter_by(user_id=staff.id, hospital_id=hid).count() == 1
-    admin = make_user(db_session, "boss@admin.test", UserRole.ADMIN)
-    s = client.get("/api/v1/admin/request-summary", headers=auth_headers(admin)).json()
-    row = next(h for h in s["hospitals"] if h["hospital_id"] == hid)
-    assert row["hospital_name"].lower().startswith("greenleaf") and row["units_requested"] == 2 and row["requests"] == 1
-    assert client.get("/api/v1/admin/request-summary", headers=auth_headers(staff)).status_code == 403
-    assert any(u["email"] == "any@staff.test" and u["hospitals"] for u in client.get("/api/v1/auth/users", headers=auth_headers(admin)).json())
+    assert r.json()["extracted_fields"]["hospital_id"] == own.hospital_id
+    unlinked = make_user(db_session, "nolink@staff.test", UserRole.HOSPITAL_STAFF)
+    r = client.post("/api/v1/nl-request", headers=auth_headers(unlinked), json={"text": "2 units O+ urgent"})
+    assert r.status_code == 403 and "not linked" in r.json()["detail"]
 
 
 def test_order_status_shows_names_and_delivery_estimate(client, world, db_session):
@@ -277,12 +272,34 @@ def test_donor_signup_with_listed_name_links_to_that_donor(client, world):
     assert r.status_code == 409
 
 
-def test_staff_can_raise_a_request_for_any_listed_hospital_with_claim(client, world, db_session):
-    staff = _signup(client, email="own@hosp.test", password="secret12", role="HOSPITAL_STAFF", organization_name="Own Hospital", address="1 Rd", latitude=12.97, longitude=77.59)
+def test_signup_lists_hospitals_publicly_and_links_staff_to_chosen_one(client, db_session):
+    from app.models.membership import HospitalMembership
+    h1 = Hospital(name="Alpha Children's Hospital", address="1 Rd", latitude=12.9, longitude=77.6)
+    h2 = Hospital(name="Beta General", address="2 Rd", latitude=12.95, longitude=77.65)
+    db_session.add_all([h1, h2]); db_session.commit()
+    opts = client.get("/api/v1/auth/hospital-options")   # no login needed: used by the sign-up page
+    assert opts.status_code == 200
+    assert [o["name"] for o in opts.json()][:2] == ["Alpha Children's Hospital", "Beta General"]
+    staff = _signup(client, email="pick@hosp.test", password="secret12", role="HOSPITAL_STAFF", hospital_id=h2.hospital_id)
+    me = client.get("/api/v1/auth/me", headers=staff).json()
+    assert me["hospital_ids"] == [h2.hospital_id]
+    assert db_session.query(HospitalMembership).filter_by(hospital_id=h2.hospital_id).count() == 1
+    bad = client.post("/api/v1/auth/register", json={"email": "x@hosp.test", "password": "secret12", "role": "HOSPITAL_STAFF", "hospital_id": 99999, "full_name": "X"})
+    assert bad.status_code == 422
+
+
+def test_request_goes_out_for_staff_own_hospital_only(client, world, db_session):
     other = Hospital(name="Some Other Hospital", address="2 Rd", latitude=12.9, longitude=77.6)
     db_session.add(other); db_session.commit()
-    body = {"hospital_id": other.hospital_id, "blood_group": "O+", "units_required": 1, "urgency": "HIGH"}
-    assert client.post("/api/v1/blood-requests", headers=staff, json=body).status_code == 403   # plain call is still protected
-    made = client.post("/api/v1/blood-requests?claim_hospital=true", headers=staff, json=body)
+    staff = _signup(client, email="own@hosp.test", password="secret12", role="HOSPITAL_STAFF", organization_name="Own Hospital", address="1 Rd", latitude=12.97, longitude=77.59)
+    own = db_session.query(Hospital).filter(Hospital.name == "Own Hospital").one()
+    made = client.post("/api/v1/blood-requests", headers=staff, json={"blood_group": "O+", "units_required": 1, "urgency": "HIGH"})
     assert made.status_code == 201, made.text
-    assert client.post("/api/v1/blood-requests", headers=staff, json=body).status_code == 201   # now recorded as staff there
+    assert made.json()["hospital_id"] == own.hospital_id
+    # naming someone else's hospital is refused, there is no auto-join any more
+    body = {"hospital_id": other.hospital_id, "blood_group": "O+", "units_required": 1, "urgency": "HIGH"}
+    assert client.post("/api/v1/blood-requests", headers=staff, json=body).status_code == 403
+    assert client.post("/api/v1/blood-requests?claim_hospital=true", headers=staff, json=body).status_code == 403
+    unlinked = _signup(client, email="free@hosp.test", password="secret12", role="HOSPITAL_STAFF")
+    r = client.post("/api/v1/blood-requests", headers=unlinked, json={"blood_group": "O+", "units_required": 1, "urgency": "HIGH"})
+    assert r.status_code == 403 and "not linked" in r.json()["detail"]

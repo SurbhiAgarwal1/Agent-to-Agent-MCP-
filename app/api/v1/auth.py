@@ -19,6 +19,13 @@ from app.services.user_service import create_user
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
+@router.get("/hospital-options")
+def hospital_options(db: Session = Depends(get_db)):
+    """Public list for the sign-up page: hospital staff pick the hospital they work at."""
+    rows = db.query(Hospital.hospital_id, Hospital.name, Hospital.address).order_by(Hospital.name.asc()).all()
+    return [{"hospital_id": r[0], "name": r[1], "address": r[2]} for r in rows]
+
+
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: UserRegister, db: Session = Depends(get_db)):
     """Register a new user account with role (public self-service registration)."""
@@ -49,6 +56,11 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
     from app.models.party_link import PartyLink
     from app.services import party_service
     link = None
+    chosen_hospital = None
+    if requested_role == UserRole.HOSPITAL_STAFF and payload.hospital_id is not None:
+        chosen_hospital = db.get(Hospital, payload.hospital_id)
+        if chosen_hospital is None:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="The hospital you chose was not found. Please pick it again.")
     if requested_role == UserRole.USER:
         group = (payload.blood_group or "").strip().upper()
         if group not in party_service.GROUPS:
@@ -99,6 +111,9 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
         )
         if link:
             db.add(PartyLink(user_id=user.id, kind=link[0], external_id=link[1]))
+            db.commit()
+        elif chosen_hospital is not None:
+            db.add(HospitalMembership(user_id=user.id, hospital_id=chosen_hospital.hospital_id, membership_type="STAFF", is_active=True))
             db.commit()
         elif requested_role == UserRole.HOSPITAL_STAFF and (payload.organization_name or "").strip():
             hospital = Hospital(name=payload.organization_name.strip(), address=(payload.address or "Not provided").strip(),

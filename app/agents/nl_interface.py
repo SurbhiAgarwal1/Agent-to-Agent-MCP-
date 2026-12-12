@@ -12,6 +12,7 @@ from app.agents.coordinator_helpers import (
 )
 from app.llm.reasoners import LLMReasoner, create_reasoner
 from app.models.blood_request import BloodRequest
+from app.models.hospital import Hospital
 from app.models.enums import RequestStatus
 
 
@@ -102,6 +103,7 @@ class NLInterfaceAgent:
         current_user_id: Optional[int] = None,
         allowed_hospital_ids: Optional[set[int]] = None,
         claim_hospital: bool = False,
+        default_hospital_id: Optional[int] = None,
     ) -> Dict[str, Any]:
         """Parse a natural-language request, persist it, then coordinate it (via Coordinator A2A when configured)."""
         coordinator = CoordinatorAgent(
@@ -123,13 +125,14 @@ class NLInterfaceAgent:
 
         extracted = plan.model_dump(mode="json")
 
-        if not plan.blood_group or not plan.units_required or not plan.location:
+        needs_location = default_hospital_id is None
+        if not plan.blood_group or not plan.units_required or (needs_location and not plan.location):
             missing = []
             if not plan.blood_group:
                 missing.append("blood group")
             if not plan.units_required:
                 missing.append("number of units")
-            if not plan.location:
+            if needs_location and not plan.location:
                 missing.append("hospital/location")
 
             return {
@@ -141,7 +144,11 @@ class NLInterfaceAgent:
                 "llm": llm_metadata,
             }
 
-        hospital, matches = resolve_hospital_by_location(self.db, plan.location)
+        if default_hospital_id is not None and self.db is not None:
+            # Staff do not name a hospital: the request is for the hospital their account belongs to.
+            hospital, matches = self.db.get(Hospital, default_hospital_id), []
+        else:
+            hospital, matches = resolve_hospital_by_location(self.db, plan.location)
         if len(matches) > 1 and hospital is None:
             names = ", ".join(h.name for h in matches)
             return {

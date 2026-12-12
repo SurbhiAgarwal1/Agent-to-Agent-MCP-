@@ -125,7 +125,7 @@ export default function ChatBloodRequest() {
                 How can we help?
               </h2>
               <p className="text-secondary" style={{ margin: '0.5rem 0 0', lineHeight: 1.6 }}>
-                Type the blood group, number of units, urgency and your hospital's name, for example: "2 units of O+ urgently at Manipal Hospital, Old Airport Road". Any hospital in Bengaluru works.
+                Type the blood group, number of units and urgency, for example: "2 units of O+ urgently". The request goes out for your own hospital.
               </p>
             </div>
           ) : (

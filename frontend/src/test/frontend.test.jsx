@@ -76,6 +76,7 @@ vi.mock('../api/auth.js', () => ({
   loginApi: vi.fn(),
   registerApi: vi.fn(),
   getMeApi: vi.fn(),
+  getHospitalOptions: vi.fn().mockResolvedValue([{ hospital_id: 7, name: 'City Childrens Hospital', address: 'MG Road' }]),
 }));
 
 describe('1. Common Healthcare UI Components', () => {
@@ -248,6 +249,21 @@ describe('2. Public Landing & Auth Pages', () => {
     fireEvent.click(screen.getByRole('button', { name: /Create Account/i }));
 
     expect(screen.getByRole('alert')).toHaveTextContent(/Password must be at least 6 characters/i);
+  });
+
+  it('SignupPage offers the hospital choice to hospital staff and sends the chosen hospital', async () => {
+    const register = vi.fn().mockResolvedValue({});
+    mockUseAuth.mockReturnValue({ register, isAuthenticated: false, loading: false });
+    render(<MemoryRouter><SignupPage /></MemoryRouter>);
+    const pick = await screen.findByLabelText(/Your hospital/i);
+    await screen.findByRole('option', { name: 'City Childrens Hospital' });
+    fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'n@h.org' } });
+    fireEvent.change(screen.getByLabelText(/^Password/i), { target: { value: 'secret12' } });
+    fireEvent.change(screen.getByLabelText(/Confirm Password/i), { target: { value: 'secret12' } });
+    fireEvent.change(pick, { target: { value: '7' } });
+    fireEvent.click(screen.getByRole('button', { name: /Create Account/i }));
+    await waitFor(() => expect(register).toHaveBeenCalled());
+    expect(register.mock.calls.at(-1)[4]).toEqual({ hospital_id: 7 });
   });
 
   it('NotFoundPage renders 404 error and navigation link', () => {

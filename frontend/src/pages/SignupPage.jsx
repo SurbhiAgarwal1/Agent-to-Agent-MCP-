@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuth from '../hooks/useAuth';
+import { getHospitalOptions } from '../api/auth';
 import Button from '../components/common/Button';
 import { BrandLogo } from '../components/common/AppIcon.jsx';
 import AddressPicker from '../components/common/AddressPicker';
@@ -31,6 +32,15 @@ export default function SignupPage() {
     organization_name: '', address: '', contact_number: '',
   });
   const [stock, setStock] = useState({});
+  const [hospitals, setHospitals] = useState([]);
+  const [hospitalChoice, setHospitalChoice] = useState(''); // a hospital id, or 'NEW' when it is not listed
+  useEffect(() => {
+    if (role !== 'HOSPITAL_STAFF') return undefined;
+    let alive = true;
+    Promise.resolve(getHospitalOptions()).then((h) => { if (alive) setHospitals(h || []); }).catch(() => {});
+    return () => { alive = false; };
+  }, [role]);
+  const newHospital = hospitalChoice === 'NEW' || (hospitals.length === 0 && hospitalChoice === '');
   const setField = (k) => (e) => setF((prev) => ({ ...prev, [k]: e.target.value }));
 
   // Picking an address (or detecting it) fills the address text, city/state/pin and the hidden coordinates.
@@ -59,6 +69,9 @@ export default function SignupPage() {
       const initial_stock = {};
       Object.entries(stock).forEach(([g, v]) => { const n = parseInt(v, 10); if (n > 0) initial_stock[g] = n; });
       return { organization_name: f.organization_name.trim(), address: f.address.trim(), city: f.city.trim(), district: f.district, state: f.state, pin_code: f.pin_code, latitude: lat, longitude: lon, contact_number: f.contact_number.trim(), initial_stock };
+    }
+    if (role === 'HOSPITAL_STAFF' && !newHospital) {
+      return { hospital_id: parseInt(hospitalChoice, 10) };
     }
     if (role === 'HOSPITAL_STAFF' && f.organization_name.trim()) {
       return { organization_name: f.organization_name.trim(), address: f.address.trim(), latitude: Number.isFinite(lat) ? lat : undefined, longitude: Number.isFinite(lon) ? lon : undefined };
@@ -103,6 +116,19 @@ export default function SignupPage() {
     }
     if (role === 'BLOOD_BANK_STAFF' && (!f.organization_name.trim() || !f.address.trim() || !f.city.trim() || !f.contact_number.trim())) {
       setError('Please enter the blood bank name, address, city and contact number.');
+      return;
+    }
+
+    if (role === 'HOSPITAL_STAFF' && !newHospital && !hospitalChoice) {
+      setError('Please select your hospital.');
+      return;
+    }
+    if (role === 'HOSPITAL_STAFF' && newHospital && !f.organization_name.trim()) {
+      setError('Choose the hospital you work at, or enter its name if it is not listed.');
+      return;
+    }
+    if (role === 'HOSPITAL_STAFF' && newHospital && (!Number.isFinite(parseFloat(f.latitude)) || !Number.isFinite(parseFloat(f.longitude)))) {
+      setError('Please choose your hospital address from the suggestions.');
       return;
     }
 
@@ -235,11 +261,17 @@ export default function SignupPage() {
 
             {role === 'HOSPITAL_STAFF' && (
               <>
-                <div className="form-group"><label className="form-label" htmlFor="su-hosp">Hospital name (optional)</label>
-                  <input id="su-hosp" className="form-input" value={f.organization_name} onChange={setField('organization_name')} />
-                  <small className="form-help">Fill this in to create your hospital automatically.</small></div>
-                {f.organization_name.trim() && (
+                <div className="form-group"><label className="form-label" htmlFor="su-hospital-pick">Your hospital</label>
+                  <select id="su-hospital-pick" className="form-input" value={hospitalChoice} onChange={(e) => setHospitalChoice(e.target.value)}>
+                    <option value="">Select the hospital you work at</option>
+                    {hospitals.map((h) => <option key={h.hospital_id} value={h.hospital_id}>{h.name}</option>)}
+                    <option value="NEW">My hospital is not listed</option>
+                  </select>
+                  <small className="form-help">Your requests will always go out for this hospital.</small></div>
+                {newHospital && (
                   <>
+                    <div className="form-group"><label className="form-label" htmlFor="su-hosp">Hospital name</label>
+                      <input id="su-hosp" className="form-input" value={f.organization_name} onChange={setField('organization_name')} /></div>
                     {addressPicker('Hospital address')}
                   </>
                 )}

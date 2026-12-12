@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ChatBloodRequest from '../components/blood/ChatBloodRequest';
-import { listHospitals } from '../api/hospitals';
 import { createBloodRequest } from '../api/bloodRequests';
 import { PageHeader, Panel } from '../components/bc';
 import useAuth from '../hooks/useAuth';
@@ -13,23 +12,17 @@ const PRIORITY = [['CRITICAL', 'Urgent'], ['HIGH', 'High'], ['MEDIUM', 'Medium']
 export default function CreateBloodRequestPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [hospitals, setHospitals] = useState([]);
-  const [form, setForm] = useState({ hospital_id: '', blood_group: 'O-', component_type: 'packed_red_blood_cells', units_required: 2, urgency: 'HIGH' });
+  const [hospitalName, setHospitalName] = useState('');
+  const [form, setForm] = useState({ blood_group: 'O-', component_type: 'packed_red_blood_cells', units_required: 2, urgency: 'HIGH' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
+  // The hospital comes from the staff account (chosen at sign-up); it is shown, not chosen.
   useEffect(() => {
     let alive = true;
     (async () => {
-      const h = await Promise.resolve(listHospitals()).catch(() => []);
-      let ids = user?.hospital_ids;
-      if (ids === undefined && user?.role !== 'ADMIN') ids = ((await Promise.resolve(getMeApi()).catch(() => null)) || {}).hospital_ids;
-      if (!alive) return;
-      const all = h || [];
-      const own = all.filter((x) => (ids || []).includes(x.hospital_id));
-      setHospitals(all); // any listed hospital can be chosen; choosing one records that you work there
-      const pick = own.length ? own[own.length - 1] : all[0];
-      if (pick) setForm((f) => ({ ...f, hospital_id: String(pick.hospital_id) }));
+      const me = await Promise.resolve(getMeApi()).catch(() => null);
+      if (alive && me) setHospitalName(me.organization || me.organization_name || '');
     })();
     return () => { alive = false; };
   }, [user]);
@@ -38,11 +31,10 @@ export default function CreateBloodRequestPage() {
   const submit = async (e) => {
     e.preventDefault();
     const units = parseInt(form.units_required, 10);
-    if (!form.hospital_id) { setError('Choose your hospital.'); return; }
     if (!(units >= 1)) { setError('Units required must be at least 1.'); return; }
     setBusy(true); setError(null);
     try {
-      const created = await createBloodRequest({ ...form, hospital_id: parseInt(form.hospital_id, 10), units_required: units }, true);
+      const created = await createBloodRequest({ ...form, units_required: units });
       navigate(`/blood-requests/${created.request_id}`);
     } catch (err) {
       setError(err.message || 'Could not submit the request.');
@@ -56,11 +48,7 @@ export default function CreateBloodRequestPage() {
         <Panel>
           <form onSubmit={submit} style={{ display: 'grid', gap: '.9rem' }}>
             {error && <div className="alert alert-error" role="alert">{error}</div>}
-            <label>Hospital *
-              <select className="bc-input" value={form.hospital_id} onChange={set('hospital_id')}>
-                {hospitals.map((h) => <option key={h.hospital_id} value={h.hospital_id}>{h.name}</option>)}
-              </select>
-            </label>
+            {hospitalName && <p className="text-secondary" style={{ margin: 0 }}>Requesting for <strong>{hospitalName}</strong></p>}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.9rem' }}>
               <label>Blood Group *
                 <select className="bc-input" value={form.blood_group} onChange={set('blood_group')}>{GROUPS.map((g) => <option key={g}>{g}</option>)}</select>

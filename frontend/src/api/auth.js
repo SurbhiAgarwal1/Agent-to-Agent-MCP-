@@ -11,3 +11,7 @@ export async function registerApi(email, password, role = "HOSPITAL_STAFF", admi
 export async function getMeApi() {
   return apiClient.get("/api/v1/auth/me");
 }
+
+export async function getHospitalOptions() {
+  return apiClient.get("/api/v1/auth/hospital-options");
+}

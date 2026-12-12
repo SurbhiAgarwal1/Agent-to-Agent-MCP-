@@ -20,7 +20,7 @@ from app.schemas.blood_request import (
 )
 from app.agents.coordinator_agent import CoordinatorAgent
 from app.auth.dependencies import get_current_user, require_role
-from app.auth.authorization import has_hospital_membership
+from app.auth.authorization import has_hospital_membership, primary_hospital_id
 
 router = APIRouter()
 
@@ -58,36 +58,35 @@ class RejectMatchBody(BaseModel):
 )
 def create_blood_request(
     payload: BloodRequestCreate,
-    claim_hospital: bool = False,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role([UserRole.HOSPITAL_STAFF, UserRole.ADMIN])),
 ):
-    """Create a new blood request for a verified hospital.
+    """Create a new blood request.
 
-    With claim_hospital=true, hospital staff who pick a listed hospital are recorded as working there
-    (the same thing happens when they name the hospital in the chat box)."""
-    # 1. Verify that the hospital exists in the database
-    hospital = db.query(Hospital).filter(Hospital.hospital_id == payload.hospital_id).first()
+    Hospital staff do not choose a hospital: the request goes out for the hospital their account belongs to
+    (chosen at sign-up). Admins must say which hospital."""
+    hospital_id = payload.hospital_id
+    if current_user.role != UserRole.ADMIN:
+        own = primary_hospital_id(db, current_user.id)
+        if hospital_id is None:
+            if own is None:
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                                    detail="Your account is not linked to a hospital. Ask an admin to link it.")
+            hospital_id = own
+    elif hospital_id is None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Say which hospital the request is for.")
+    hospital = db.query(Hospital).filter(Hospital.hospital_id == hospital_id).first()
     if not hospital:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Hospital with ID {payload.hospital_id} not found.",
+            detail=f"Hospital with ID {hospital_id} not found.",
         )
     if current_user.role != UserRole.ADMIN and not has_hospital_membership(db, current_user.id, hospital.hospital_id):
-        if not claim_hospital:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Active membership in this hospital is required.")
-        from app.models.membership import HospitalMembership
-        existing = db.query(HospitalMembership).filter(HospitalMembership.user_id == current_user.id,
-                                                       HospitalMembership.hospital_id == hospital.hospital_id).first()
-        if existing is not None:
-            existing.is_active = True
-        else:
-            db.add(HospitalMembership(user_id=current_user.id, hospital_id=hospital.hospital_id, membership_type="STAFF", is_active=True))
-        db.commit()
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Active membership in this hospital is required.")
 
     # 2. Persist the new blood request with initial status PENDING
     new_request = BloodRequest(
-        hospital_id=payload.hospital_id,
+        hospital_id=hospital_id,
         created_by_user_id=current_user.id,
         blood_group=payload.blood_group.value,
         component_type=payload.component_type,
@@ -109,7 +108,7 @@ def create_blood_request(
         resource_id=new_request.request_id,
         user_id=current_user.id,
         details={
-            "hospital_id": payload.hospital_id,
+            "hospital_id": hospital_id,
             "blood_group": payload.blood_group.value,
             "component_type": payload.component_type,
             "units": payload.units_required,

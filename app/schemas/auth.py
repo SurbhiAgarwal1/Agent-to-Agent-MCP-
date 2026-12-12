@@ -21,6 +21,7 @@ class UserRegister(BaseModel):
     latitude: Optional[float] = Field(default=None, ge=-90, le=90)
     longitude: Optional[float] = Field(default=None, ge=-180, le=180)
     organization_name: Optional[str] = Field(default=None, max_length=150)
+    hospital_id: Optional[int] = Field(default=None, description="Hospital staff: the listed hospital you work at")
     address: Optional[str] = Field(default=None, max_length=255)
     contact_number: Optional[str] = Field(default=None, max_length=32)
     initial_stock: Optional[dict[str, int]] = None

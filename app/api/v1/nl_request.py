@@ -7,7 +7,7 @@ from app.database.session import get_db
 from app.agents.nl_interface import NLInterfaceAgent
 from app.models.user import User, UserRole
 from app.auth.dependencies import require_role
-from app.auth.authorization import active_hospital_ids
+from app.auth.authorization import active_hospital_ids, primary_hospital_id
 
 router = APIRouter()
 
@@ -31,12 +31,19 @@ def process_natural_language_request(
     use_network = get_execution_mode() == "distributed"
     agent = NLInterfaceAgent(db=db, network=use_network)
     allowed = None if current_user.role == UserRole.ADMIN else active_hospital_ids(db, current_user.id)
+    own_hospital = None
+    if current_user.role != UserRole.ADMIN:
+        own_hospital = primary_hospital_id(db, current_user.id)
+        if own_hospital is None:
+            from fastapi import HTTPException, status
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                                detail="Your account is not linked to a hospital. Ask an admin to link it.")
     result = agent.process_request(
-    payload.text,
-    current_user_id=current_user.id,
-    allowed_hospital_ids=allowed,
-    claim_hospital=True,
-)
+        payload.text,
+        current_user_id=current_user.id,
+        allowed_hospital_ids=allowed,
+        default_hospital_id=own_hospital,
+    )
     structured_result = result.get("structured_result") or {}
 
     if structured_result.get("failed_at") == "AUTHORIZATION":

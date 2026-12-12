@@ -8,7 +8,7 @@ from app.models.enums import BloodGroup, UrgencyLevel, RequestStatus
 
 class BloodRequestCreate(BaseModel):
     """Schema for hospitals to submit an emergency blood request."""
-    hospital_id: int = Field(..., description="ID of the requesting hospital", examples=[1])
+    hospital_id: Optional[int] = Field(default=None, description="Hospital staff: leave empty, the request goes out for your own hospital. Admins must set it.", examples=[1])
     blood_group: BloodGroup = Field(..., description="Required ABO/Rh blood group (e.g. O+, A-)", examples=[BloodGroup.O_POS])
     units_required: int = Field(..., gt=0, description="Number of blood units required (must be > 0)", examples=[4])
     component_type: str = Field(default="packed_red_blood_cells", pattern="^(whole_blood|packed_red_blood_cells)$")
