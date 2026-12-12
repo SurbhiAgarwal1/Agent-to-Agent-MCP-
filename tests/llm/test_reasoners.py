@@ -87,7 +87,7 @@ def test_gemini_can_be_configured_without_making_a_request(monkeypatch):
     assert provider.max_retries >= 0
     assert provider._client_for_request() is not None
     assert captured["api_key"] == "placeholder-only"
-    assert captured["http_options"].timeout == 25_000
+    assert captured["http_options"].timeout == 10_000
     assert captured["http_options"].retry_options.attempts == 1
 
 

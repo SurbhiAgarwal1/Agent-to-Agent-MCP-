@@ -184,8 +184,8 @@ class GeminiReasoner(LLMReasoner):
     ) -> None:
         self.api_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY")
         self.model = model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-        self.timeout_seconds = timeout_seconds or float(os.getenv("GEMINI_TIMEOUT_SECONDS", "25"))
-        self.max_retries = max(0, max_retries if max_retries is not None else int(os.getenv("GEMINI_MAX_RETRIES", "2")))
+        self.timeout_seconds = timeout_seconds or float(os.getenv("GEMINI_TIMEOUT_SECONDS", "10"))
+        self.max_retries = max(0, max_retries if max_retries is not None else int(os.getenv("GEMINI_MAX_RETRIES", "1")))
         self._client = client
         self._sleep = sleep
 
@@ -216,7 +216,7 @@ class GeminiReasoner(LLMReasoner):
             "Convert this emergency blood request into JSON according to the schema. "
             ""
             "Extract blood_group (null if none), units_required (null if none), "
-            "and location (hospital). "
+            "and urgency only. The hospital is known from the user account, so always set location to null. "
             "Do not provide reasoning text. Normalize urgency to LOW, MEDIUM, HIGH, or CRITICAL. "
             f"Set required_capabilities to {json.dumps(ALLOWED_CAPABILITIES)}. Never emit URLs, tools, functions, or code.\n\n"
             f"Request: {user_request}"
